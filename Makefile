@@ -10,7 +10,7 @@ vet:
 	go vet ./...
 
 fmt:
-	gofmt -w $$(find . -name '*.go' -not -path './vendor/*')
+	gofmt -w $$(find . -name '*.go')
 
 check-format:
 	test -z "$$(gofmt -l .)"
