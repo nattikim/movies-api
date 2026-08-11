@@ -7,6 +7,10 @@ type Config struct {
 	DatabasePath string
 }
 
+// Load returns Port and DatabasePath.
+// If environment variables are empty, it uses defaults:
+//
+// 8080 (for Port), data/movies.db (for DatabasePath).
 func Load() Config {
 	return Config{
 		Port:         getEnv("PORT", "8080"),
