@@ -1,7 +1,11 @@
 package main
 
-import "fmt"
+import (
+	"movies-api/internal/config"
+)
 
 func main() {
-	fmt.Println("Hello, Movies API!")
+	cfg := config.Load()
+
+	_ = cfg // TODO: remove when cfg is in use
 }
