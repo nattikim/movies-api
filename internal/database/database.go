@@ -8,36 +8,28 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
+// OpenAndMigrate is creating tables into database if they does not exist
+// Its working like .sql file embedding required tables into database when program works
 func OpenAndMigrate(path string) (*sql.DB, error) {
 	db, err := sql.Open("sqlite3", path)
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
-  db.SetMaxOpenConns(1)
-  db.SetMaxIdleConns(1)
-  
+	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
+
 	if err := db.Ping(); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("ping database: %w", err)
-		// logs only if error accures
 	}
-	// logging success
+
 	log.Println("Database connection successful", path)
 
 	if err := migrate(db); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("migrate database: %w", err)
 	}
-	// TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST
-	// if err = executeInsertTest(db); err != nil {
-	// 	db.Close()
-	// 	return nil, fmt.Errorf("insert error: %w", err)
-	// }
-	// if err = retrieveValueFromDb(db); err != nil {
-	// 	db.Close()
-	// 	return nil, fmt.Errorf("retrieve error: %w", err)
-	// }
-	// TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST
+
 	return db, nil
 }
 func migrate(db *sql.DB) error {
@@ -95,49 +87,3 @@ func migrate(db *sql.DB) error {
 	}
 	return nil
 }
-
-// TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST
-// func executeInsertTest(db *sql.DB) error {
-// 	insertMovieQuery := `
-// 	INSERT into movies (title,release_year,duration)
-// 	VALUES (?,?,?)`
-
-// 	insertGenreQuery := `
-// 	INSERT into genres (name)
-// 	VALUES (?)`
-
-// 	insertActorQuery := `
-// 	INSERT into actors (name,birth_date)
-// 	VALUES (?,?)`
-
-// 	_, err := db.Exec(insertMovieQuery, "title1", 2026, 1)
-// 	_, err = db.Exec(insertMovieQuery, "title2", 2027, 2)
-// 	_, err = db.Exec(insertGenreQuery, "genre1")
-// 	_, err = db.Exec(insertGenreQuery, "genre2")
-// 	_, err = db.Exec(insertActorQuery, "John Doe", "01-01-2000")
-// 	_, err = db.Exec(insertActorQuery, "Jane Doe", "02-02-2002")
-
-// 	return err
-// }
-
-//     TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST
-
-// func retrieveValueFromDb(db *sql.DB) error {
-// 	movies, err := db.Exec(`
-// 	Select * from movies`)
-// 	genres, err := db.Exec(`
-// 	Select * from genres`)
-// 	actors, err := db.Exec(`
-// 	Select * from actors`)
-// 	movieGenresJoinTable, err := db.Exec(`
-// 	Select * from movie_genres`)
-// 	movieActorsJoinTable, err := db.Exec(`
-// 	Select * from movie_genres`)
-// 	// just getting sql.Result its not a go object
-// 	fmt.Println("movies", movies)
-// 	fmt.Println("genres", genres)
-// 	fmt.Println("actors", actors)
-// 	fmt.Println("movieGenresJoinTable", movieGenresJoinTable)
-// 	fmt.Println("movieActorsJoinTable", movieActorsJoinTable)
-// 	return err
-// }
