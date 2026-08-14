@@ -17,7 +17,6 @@ func OpenAndMigrate(path string) (*sql.DB, error) {
 
 	if err := db.Ping(); err != nil {
 		db.Close()
-		log.Fatalf("ping database: %v", err)
 		return nil, fmt.Errorf("ping database: %w", err)
 		// logs only if error accures
 	}
