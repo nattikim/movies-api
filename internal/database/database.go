@@ -11,7 +11,6 @@ import (
 func OpenAndMigrate(path string) (*sql.DB, error) {
 	db, err := sql.Open("sqlite3", path)
 	if err != nil {
-		log.Fatalf("open database: %v", err)
 		return nil, fmt.Errorf("open database: %w", err)
 	}
 
