@@ -88,6 +88,9 @@ func migrate(db *sql.DB) error {
         );`
 
 	_, err = db.Exec(createJoinTablesQuery)
+	if err != nil {
+		return fmt.Errorf("create join tables query: %w", err)
+	}
 	return err
 }
 
