@@ -91,7 +91,7 @@ func migrate(db *sql.DB) error {
 	if err != nil {
 		return fmt.Errorf("create join tables query: %w", err)
 	}
-	return err
+	return nil
 }
 
 // TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST TEST
