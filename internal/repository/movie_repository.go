@@ -8,7 +8,7 @@ import (
 type MovieRepository interface {
 	CreateMovie(movie model.Movie) (int, error)
 	GetMovieByID(id int) (model.Movie, error)
-	// GetAllMovies() ([]model.Movie, error)
+	GetAllMovies() ([]model.Movie, error)
 
 	// AddGenresToMovie(movieID int, genreIDs []int) error
 	// AddActorsToMovie(movieID int, actorIDs []int) error
