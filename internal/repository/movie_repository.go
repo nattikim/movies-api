@@ -2,6 +2,7 @@ package repository
 
 import (
 	"database/sql"
+	"fmt"
 	"movies-api/internal/model"
 )
 
@@ -9,7 +10,8 @@ type MovieRepository interface {
 	CreateMovie(movie model.MovieRequest) (int, error)
 	GetMovieByID(id int) (model.Movie, error)
 	GetAllMovies() ([]model.Movie, error)
-
+	UpdateMovie(id int, movieReq model.MovieRequest) error
+	DeleteMovie(id int) error
 	// AddGenresToMovie(movieID int, genreIDs []int) error
 	// AddActorsToMovie(movieID int, actorIDs []int) error
 }
@@ -110,4 +112,55 @@ func (r *movieRepository) GetAllMovies() ([]model.Movie, error) {
 	}
 
 	return movies, nil
+}
+func (r *movieRepository) UpdateMovie(id int, movie model.Movie) error {
+	result, err := r.db.Exec(`
+		UPDATE movies
+		SET title = ?, release_year = ?, duration = ?
+		WHERE id = ?
+	`,
+		movie.Title,
+		movie.ReleaseYear,
+		movie.Duration,
+		id,
+	)
+	if err != nil {
+		return err
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("Movie Entity not found with %d id to update", id)
+	}
+
+	return nil
+}
+
+// DeleteMovie deletes existing movie or throws
+// TODO: genre and actor connection
+func (r *movieRepository) DeleteMovie(id int) error {
+	query := `
+		DELETE FROM movies
+		WHERE id = ?
+	`
+
+	result, err := r.db.Exec(query, id)
+	if err != nil {
+		return err
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rowsAffected == 0 {
+		return fmt.Errorf("Genre Entity not found with %d id to delete", id)
+	}
+
+	return nil
 }
