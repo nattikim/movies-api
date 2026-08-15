@@ -14,8 +14,8 @@ type GenreRepository interface {
 	CreateGenre(genre model.GenreRequest) (int, error)
 	GetGenreByID(id int) (model.Genre, error)
 	GetAllGenres() ([]model.Genre, error)
-	UpdateGenre(db *sql.DB, id int, name *string) error
-	DeleteGenre(db *sql.DB, id int) error
+	UpdateGenre(id int, name *string) error
+	DeleteGenre(id int) error
 }
 
 // Concrete implementation
@@ -107,11 +107,11 @@ func (r *genreRepository) GetAllGenres() ([]model.Genre, error) {
 
 // UpdateGenre updates existing entity
 // TODO: related movies handler
-func (r *genreRepository) UpdateGenre(db *sql.DB, id int, name *string) error {
+func (r *genreRepository) UpdateGenre(id int, name *string) error {
 	if name == nil {
 		return nil
 	}
-	result, err := db.Exec(`
+	result, err := r.db.Exec(`
         UPDATE genres
         SET name = ?
         WHERE id = ?
@@ -135,8 +135,8 @@ func (r *genreRepository) UpdateGenre(db *sql.DB, id int, name *string) error {
 
 // DeleteGenre deletes existing entity or throws error
 // TODO: related movies
-func (r *genreRepository) DeleteGenre(db *sql.DB, id int) error {
-	result, err := db.Exec(`
+func (r *genreRepository) DeleteGenre(id int) error {
+	result, err := r.db.Exec(`
         DELETE FROM genres
         WHERE id = ?
     `, id)

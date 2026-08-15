@@ -2,6 +2,7 @@ package repository
 
 import (
 	"database/sql"
+	"fmt"
 	"movies-api/internal/model"
 )
 
@@ -9,6 +10,8 @@ type ActorRepository interface {
 	CreateActor(actor model.ActorRequest) (int, error)
 	GetActorByID(id int) (model.Actor, error)
 	GetAllActors() ([]model.Actor, error)
+	UpdateActor(id int, actor model.ActorRequest) error
+	DeleteActor(id int) error
 }
 
 // Concrete implementation
@@ -104,4 +107,50 @@ func (r *actorRepository) GetAllActors() ([]model.Actor, error) {
 	}
 
 	return actors, nil
+}
+
+func (r *actorRepository) UpdateActor(id int, actor model.ActorRequest) error {
+	result, err := r.db.Exec(`
+		UPDATE actors
+		SET name = ?, birth_date = ?
+		WHERE id = ?
+	`,
+		actor.Name,
+		actor.BirthDate,
+		id,
+	)
+	if err != nil {
+		return err
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("Genre Entity not found with %d id to delete", id)
+	}
+
+	return nil
+}
+func (r *actorRepository) DeleteActor(id int) error {
+	result, err := r.db.Exec(`
+		DELETE FROM actors
+		WHERE id = ?
+	`, id)
+	if err != nil {
+		return err
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("Actor Entity not found with %d id to delete", id)
+	}
+
+	return nil
 }

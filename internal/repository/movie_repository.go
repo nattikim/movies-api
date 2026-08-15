@@ -113,7 +113,7 @@ func (r *movieRepository) GetAllMovies() ([]model.Movie, error) {
 
 	return movies, nil
 }
-func (r *movieRepository) UpdateMovie(id int, movie model.Movie) error {
+func (r *movieRepository) UpdateMovie(id int, movie model.MovieRequest) error {
 	result, err := r.db.Exec(`
 		UPDATE movies
 		SET title = ?, release_year = ?, duration = ?
@@ -159,7 +159,7 @@ func (r *movieRepository) DeleteMovie(id int) error {
 	}
 
 	if rowsAffected == 0 {
-		return fmt.Errorf("Genre Entity not found with %d id to delete", id)
+		return fmt.Errorf("Movie Entity not found with %d id to delete", id)
 	}
 
 	return nil
