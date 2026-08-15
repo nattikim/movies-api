@@ -2,13 +2,20 @@ package repository
 
 import (
 	"database/sql"
+	"errors"
+	"fmt"
 	"movies-api/internal/model"
 )
+
+// TODO: move this to errors
+var ErrNotFound = errors.New("entity not found")
 
 type GenreRepository interface {
 	CreateGenre(genre model.GenreRequest) (int, error)
 	GetGenreByID(id int) (model.Genre, error)
 	GetAllGenres() ([]model.Genre, error)
+	UpdateGenre(db *sql.DB, id int, name *string) error
+	DeleteGenre(db *sql.DB, id int) error
 }
 
 // Concrete implementation
@@ -96,4 +103,56 @@ func (r *genreRepository) GetAllGenres() ([]model.Genre, error) {
 	}
 
 	return genres, nil
+}
+
+// UpdateGenre updates existing entity
+// TODO: related movies handler
+func (r *genreRepository) UpdateGenre(db *sql.DB, id int, name *string) error {
+	if name == nil {
+		return nil
+	}
+	result, err := db.Exec(`
+        UPDATE genres
+        SET name = ?
+        WHERE id = ?
+    `, *name, id)
+
+	if err != nil {
+		return err
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("Genre Entity not found with %d id to update", id)
+	}
+
+	return nil
+}
+
+// DeleteGenre deletes existing entity or throws error
+// TODO: related movies
+func (r *genreRepository) DeleteGenre(db *sql.DB, id int) error {
+	result, err := db.Exec(`
+        DELETE FROM genres
+        WHERE id = ?
+    `, id)
+
+	if err != nil {
+		return err
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("Genre Entity not found with %d id to delete", id)
+	}
+
+	return nil
 }
