@@ -6,7 +6,7 @@ import (
 )
 
 type MovieRepository interface {
-	CreateMovie(movie model.Movie) (int, error)
+	CreateMovie(movie model.MovieRequest) (int, error)
 	GetMovieByID(id int) (model.Movie, error)
 	GetAllMovies() ([]model.Movie, error)
 
@@ -27,7 +27,7 @@ func NewMovieRepository(db *sql.DB) MovieRepository {
 }
 
 // CreateMovie creates movie and saves db validated movie request
-func (r *movieRepository) CreateMovie(movie model.Movie) (int, error) {
+func (r *movieRepository) CreateMovie(movie model.MovieRequest) (int, error) {
 	query := `
         INSERT INTO movies (title, release_year, duration)
         VALUES (?, ?, ?)

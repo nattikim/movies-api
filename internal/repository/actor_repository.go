@@ -6,7 +6,7 @@ import (
 )
 
 type ActorRepository interface {
-	CreateActor(actor model.Actor) (int, error)
+	CreateActor(actor model.ActorRequest) (int, error)
 	GetActorByID(id int) (model.Actor, error)
 	GetAllActors() ([]model.Actor, error)
 }
@@ -24,7 +24,7 @@ func NewActorRepository(db *sql.DB) ActorRepository {
 }
 
 // CreateActor creates an actor and saves it to the database.
-func (r *actorRepository) CreateActor(actor model.Actor) (int, error) {
+func (r *actorRepository) CreateActor(actor model.ActorRequest) (int, error) {
 	query := `
 		INSERT INTO actors (name, birth_date)
 		VALUES (?, ?)

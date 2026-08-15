@@ -6,7 +6,7 @@ import (
 )
 
 type GenreRepository interface {
-	CreateGenre(genre model.Genre) (int, error)
+	CreateGenre(genre model.GenreRequest) (int, error)
 	GetGenreByID(id int) (model.Genre, error)
 	GetAllGenres() ([]model.Genre, error)
 }
@@ -24,7 +24,7 @@ func NewGenreRepository(db *sql.DB) GenreRepository {
 }
 
 // CreateGenre creates genre and saves db validated genre request
-func (r *genreRepository) CreateGenre(genre model.Genre) (int, error) {
+func (r *genreRepository) CreateGenre(genre model.GenreRequest) (int, error) {
 	query := `
         INSERT INTO genres (name)
         VALUES (?)
