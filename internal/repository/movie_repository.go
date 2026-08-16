@@ -10,7 +10,7 @@ type MovieRepository interface {
 	CreateMovie(movie model.MovieRequest) (int, error)
 	GetMovieByID(id int) (model.Movie, error)
 	GetAllMovies() ([]model.Movie, error)
-	UpdateMovie(id int, movieReq model.MovieRequest) error
+	UpdateMovie(id int, movie model.MovieRequest) error
 	DeleteMovie(id int) error
 	// AddGenresToMovie(movieID int, genreIDs []int) error
 	// AddActorsToMovie(movieID int, actorIDs []int) error
