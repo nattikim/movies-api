@@ -12,8 +12,8 @@ type MovieRepository interface {
 	GetAllMovies() ([]model.Movie, error)
 	UpdateMovie(id int, movie model.MovieRequest) error
 	DeleteMovie(id int) error
-	// AddGenresToMovie(movieID int, genreIDs []int) error
-	// AddActorsToMovie(movieID int, actorIDs []int) error
+	AddGenresToMovie(movieID int, genreIDs []int) error
+	AddActorsToMovie(movieID int, actorIDs []int) error
 }
 
 // Concrete implementation
@@ -160,6 +160,38 @@ func (r *movieRepository) DeleteMovie(id int) error {
 
 	if rowsAffected == 0 {
 		return fmt.Errorf("movie Entity not found with %d id to delete", id)
+	}
+
+	return nil
+}
+
+// AddActorsToMovie adds genre to movie genre must be checked in service
+func (r *movieRepository) AddActorsToMovie(movieID int, actorIDs []int) error {
+	for _, actorID := range actorIDs {
+		_, err := r.db.Exec(`
+			INSERT INTO movie_actors (movie_id, actor_id)
+			VALUES (?, ?)
+		`, movieID, actorID)
+
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// AddGenresToMovie adds genre to movie genre must be checked in service
+func (r *movieRepository) AddGenresToMovie(movieID int, genreIDs []int) error {
+	for _, genreID := range genreIDs {
+		_, err := r.db.Exec(`
+			INSERT INTO movie_genres (movie_id, genre_id)
+			VALUES (?, ?)
+		`, movieID, genreID)
+
+		if err != nil {
+			return err
+		}
 	}
 
 	return nil

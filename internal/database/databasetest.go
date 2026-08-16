@@ -1,11 +1,11 @@
 package database
 
-// import (
-// 	"database/sql"
-// 	"fmt"
-// 	"movies-api/internal/model"
-// 	"movies-api/internal/repository"
-// )
+import (
+	"database/sql"
+	"fmt"
+	"movies-api/internal/model"
+	"movies-api/internal/repository"
+)
 
 // func ExecuteInsertTest(db *sql.DB) error {
 // 	insertMovieQuery := `
@@ -22,9 +22,9 @@ package database
 
 // 	_, err := db.Exec(insertMovieQuery, "title1", 2026, 1)
 // 	_, err = db.Exec(insertMovieQuery, "title2", 2027, 2)
-// 	_, err = db.Exec(insertGenreQuery, "genre1")
-// 	_, err = db.Exec(insertGenreQuery, "genre2")
-// 	_, err = db.Exec(insertActorQuery, "John Doe", "01-01-2000")
+// 	_, err = db.Exec(insertGenreQuery, "Action")
+// 	_, err = db.Exec(insertGenreQuery, "Sci-Fi")
+// 	_, err = db.Exec(insertActorQuery, "John Doe", "01-01-2001")
 // 	_, err = db.Exec(insertActorQuery, "Jane Doe", "02-02-2002")
 
 // 	return err
@@ -49,60 +49,68 @@ package database
 // 	fmt.Println("movieActorsJoinTable", movieActorsJoinTable)
 // 	return err
 // }
-// func RepoInsertTest(db *sql.DB) {
-// 	r1 := repository.NewMovieRepository(db)
-// 	r2 := repository.NewGenreRepository(db)
-// 	r3 := repository.NewActorRepository(db)
-// 	var movie model.Movie
-// 	var genre model.Genre
-// 	var actor model.Actor
-// 	movie.Title = "first movie"
-// 	movie.ReleaseYear = 1
-// 	movie.Duration = 1
-// 	//
-// 	genre.Name = "genre1"
-// 	//
-// 	actor.BirthDate = "11111"
-// 	actor.Name = "furkir"
 
-// 	r1.CreateMovie(movie)
-// 	r2.CreateGenre(genre)
-// 	// r3.CreateActor(actor)
-// }
-// func RepoGetAllTest(db *sql.DB) {
-// 	r1 := repository.NewMovieRepository(db)
-// 	r2 := repository.NewGenreRepository(db)
-// 	r3 := repository.NewActorRepository(db)
-// 	movieList, _ := r1.GetAllMovies()
-// 	fmt.Println("Movies")
-// 	for _, v := range movieList {
-// 		fmt.Println(v)
-// 	}
-// 	fmt.Println("Genres")
+func RepoInsertTest(db *sql.DB) {
+	r1 := repository.NewMovieRepository(db)
+	r2 := repository.NewGenreRepository(db)
+	r3 := repository.NewActorRepository(db)
+	var movie model.MovieRequest
+	var genre1 model.GenreRequest
+	var genre2 model.GenreRequest
+	var actor1 model.ActorRequest
+	var actor2 model.ActorRequest
 
-// 	genreList, _ := r2.GetAllGenres()
-// 	for _, v := range genreList {
-// 		fmt.Println(v)
-// 	}
-// 	fmt.Println("Actors")
+	movie.Title = "Matrix"
+	movie.ReleaseYear = 2000
+	movie.Duration = 100
+	genre1.Name = "Action"
+	genre2.Name = "Sci-Fi"
+	actor1.BirthDate = "1000"
+	actor1.Name = "Neo"
+	actor2.Name = "Morpheus"
+	actor2.BirthDate = "2000"
+	r1.CreateMovie(movie)
+	r2.CreateGenre(genre1)
+	r2.CreateGenre(genre2)
+	r3.CreateActor(actor1)
+	r3.CreateActor(actor2)
+	r1.AddActorsToMovie(1, []int{1, 2})
+	r1.AddGenresToMovie(1, []int{1, 2})
+}
+func RepoGetAllTest(db *sql.DB) {
+	r1 := repository.NewMovieRepository(db)
+	r2 := repository.NewGenreRepository(db)
+	r3 := repository.NewActorRepository(db)
+	movieList, _ := r1.GetAllMovies()
+	fmt.Println("Movies")
+	for _, v := range movieList {
+		fmt.Println(v)
+	}
+	fmt.Println("Genres")
 
-// 	actorList, _ := r3.GetAllActors()
-// 	for _, v := range actorList {
-// 		fmt.Println(v)
-// 	}
-// }
-// func RepoGetByIdTest(db *sql.DB) {
-// 	r1 := repository.NewMovieRepository(db)
-// 	r2 := repository.NewGenreRepository(db)
-// 	r3 := repository.NewActorRepository(db)
-// 	var movie model.Movie
-// 	var genre model.Genre
-// 	var actor model.Actor
-// 	movie, _ = r1.GetMovieByID(1)
-// 	genre, _ = r2.GetGenreByID(1)
-// 	actor, _ = r3.GetActorByID(1)
-// 	fmt.Println("movie", movie)
-// 	fmt.Println("genre", genre)
-// 	fmt.Println("actor", actor)
+	genreList, _ := r2.GetAllGenres()
+	for _, v := range genreList {
+		fmt.Println(v)
+	}
+	fmt.Println("Actors")
 
-// }
+	actorList, _ := r3.GetAllActors()
+	for _, v := range actorList {
+		fmt.Println(v)
+	}
+}
+func RepoGetByIdTest(db *sql.DB) {
+	r1 := repository.NewMovieRepository(db)
+	r2 := repository.NewGenreRepository(db)
+	r3 := repository.NewActorRepository(db)
+	var movie model.Movie
+	var genre model.Genre
+	var actor model.Actor
+	movie, _ = r1.GetMovieByID(1)
+	genre, _ = r2.GetGenreByID(1)
+	actor, _ = r3.GetActorByID(1)
+	fmt.Println("movie", movie)
+	fmt.Println("genre", genre)
+	fmt.Println("actor", actor)
+
+}
