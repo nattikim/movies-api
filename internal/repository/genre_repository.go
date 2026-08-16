@@ -2,13 +2,11 @@ package repository
 
 import (
 	"database/sql"
-	"errors"
 	"fmt"
 	"movies-api/internal/model"
 )
 
 // TODO: move this to errors
-var ErrNotFound = errors.New("entity not found")
 
 type GenreRepository interface {
 	CreateGenre(genre model.GenreRequest) (int, error)
@@ -127,7 +125,7 @@ func (r *genreRepository) UpdateGenre(id int, name *string) error {
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("Genre Entity not found with %d id to update", id)
+		return fmt.Errorf("genre Entity not found with %d id to update", id)
 	}
 
 	return nil
@@ -151,7 +149,7 @@ func (r *genreRepository) DeleteGenre(id int) error {
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("Genre Entity not found with %d id to delete", id)
+		return fmt.Errorf("genre Entity not found with %d id to delete", id)
 	}
 
 	return nil

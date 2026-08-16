@@ -134,7 +134,7 @@ func (r *movieRepository) UpdateMovie(id int, movie model.MovieRequest) error {
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("Movie Entity not found with %d id to update", id)
+		return fmt.Errorf("movie Entity not found with %d id to update", id)
 	}
 
 	return nil
@@ -159,7 +159,7 @@ func (r *movieRepository) DeleteMovie(id int) error {
 	}
 
 	if rowsAffected == 0 {
-		return fmt.Errorf("Movie Entity not found with %d id to delete", id)
+		return fmt.Errorf("movie Entity not found with %d id to delete", id)
 	}
 
 	return nil

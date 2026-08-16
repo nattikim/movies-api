@@ -129,7 +129,7 @@ func (r *actorRepository) UpdateActor(id int, actor model.ActorRequest) error {
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("Genre Entity not found with %d id to delete", id)
+		return fmt.Errorf("actor Entity not found with %d id to delete", id)
 	}
 
 	return nil
@@ -149,7 +149,7 @@ func (r *actorRepository) DeleteActor(id int) error {
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("Actor Entity not found with %d id to delete", id)
+		return fmt.Errorf("actor Entity not found with %d id to delete", id)
 	}
 
 	return nil
