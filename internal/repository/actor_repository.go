@@ -154,3 +154,23 @@ func (r *actorRepository) DeleteActor(id int) error {
 
 	return nil
 }
+
+// IsActorInUse is going to be called by service when a delete request come
+func (r *actorRepository) IsActorInUse(id int) (bool, error) {
+	query := `
+		SELECT EXISTS(
+			SELECT 1
+			FROM movie_actors
+			WHERE actor_id = ?
+		)
+	`
+
+	var exists bool
+
+	err := r.db.QueryRow(query, id).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
+}

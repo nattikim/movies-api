@@ -141,28 +141,48 @@ func (r *movieRepository) UpdateMovie(id int, movie model.MovieRequest) error {
 }
 
 // DeleteMovie deletes existing movie or throws
-// TODO: genre and actor connection
 func (r *movieRepository) DeleteMovie(id int) error {
-	query := `
+	// transaction is letting us execute all that queries
+	// or rollback all actions if an error accures it takes back all actions
+	tx, err := r.db.Begin()
+	if err != nil {
+		return err
+	}
+
+	defer tx.Rollback()
+
+	if _, err := tx.Exec(`
+		DELETE FROM movie_genres
+		WHERE movie_id = ?
+	`, id); err != nil {
+		return err
+	}
+
+	if _, err := tx.Exec(`
+		DELETE FROM movie_actors
+		WHERE movie_id = ?
+	`, id); err != nil {
+		return err
+	}
+
+	result, err := tx.Exec(`
 		DELETE FROM movies
 		WHERE id = ?
-	`
-
-	result, err := r.db.Exec(query, id)
+	`, id)
+	if err != nil {
+		return err
+	}
+	// TODO : we should carry this check to service
+	rows, err := result.RowsAffected()
 	if err != nil {
 		return err
 	}
 
-	rowsAffected, err := result.RowsAffected()
-	if err != nil {
-		return err
+	if rows == 0 {
+		return fmt.Errorf("movie with id %d not found", id)
 	}
 
-	if rowsAffected == 0 {
-		return fmt.Errorf("movie Entity not found with %d id to delete", id)
-	}
-
-	return nil
+	return tx.Commit()
 }
 
 // AddActorsToMovie adds genre to movie genre must be checked in service

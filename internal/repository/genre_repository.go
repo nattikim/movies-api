@@ -14,6 +14,7 @@ type GenreRepository interface {
 	GetAllGenres() ([]model.Genre, error)
 	UpdateGenre(id int, name *string) error
 	DeleteGenre(id int) error
+	IsGenreInUse(id int) (bool, error)
 }
 
 // Concrete implementation
@@ -153,4 +154,22 @@ func (r *genreRepository) DeleteGenre(id int) error {
 	}
 
 	return nil
+}
+func (r *genreRepository) IsGenreInUse(id int) (bool, error) {
+	query := `
+		SELECT EXISTS(
+			SELECT 1
+			FROM movie_genres
+			WHERE genre_id = ?
+		)
+	`
+
+	var exists bool
+
+	err := r.db.QueryRow(query, id).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
 }
