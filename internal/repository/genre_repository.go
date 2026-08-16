@@ -155,6 +155,8 @@ func (r *genreRepository) DeleteGenre(id int) error {
 
 	return nil
 }
+
+// IsGenreInUse is going to be called by service when a delete request come
 func (r *genreRepository) IsGenreInUse(id int) (bool, error) {
 	query := `
 		SELECT EXISTS(
