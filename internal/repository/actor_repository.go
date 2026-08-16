@@ -12,6 +12,7 @@ type ActorRepository interface {
 	GetAllActors() ([]model.Actor, error)
 	UpdateActor(id int, actor model.ActorRequest) error
 	DeleteActor(id int) error
+	IsActorInUse(id int) (bool, error)
 }
 
 // Concrete implementation
