@@ -12,11 +12,11 @@ func main() {
 
 	db, err := database.OpenAndMigrate(cfg.DatabasePath)
 	if err != nil {
-		log.Fatal("Error:", err)
+		log.Fatal("Error: ", err)
 	}
 	defer db.Close()
 
 	if err = api.Run(cfg.Port, db); err != nil {
-		log.Fatal("Error:", err)
+		log.Fatal("Error: ", err)
 	}
 }

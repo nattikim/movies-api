@@ -1,17 +1,17 @@
 package api
 
 import (
-	"database/sql"
-	"movies-api/internal/handler"
 	"net/http"
+
+	"movies-api/internal/handler"
 )
 
-func router(db *sql.DB) http.Handler {
+func router(h *handler.Handler) http.Handler {
 	mux := http.NewServeMux()
 
-	_ = db // TODO: remove when db is integrated
+	mux.HandleFunc("GET /health", handler.Health)
 
-	mux.HandleFunc("/health", handler.Health)
+	mux.HandleFunc("POST /api/genres", h.Genre.Create)
 
 	return mux
 }
