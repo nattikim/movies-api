@@ -1,9 +1,10 @@
 package model
 
 type Genre struct {
-	ID   int
+	ID   int    `json:"id"`
 	Name string `json:"name"`
 }
-type GenreRequest struct {
+
+type CreateGenre struct {
 	Name string `json:"name"`
 }
