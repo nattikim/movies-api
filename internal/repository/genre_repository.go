@@ -18,7 +18,6 @@ import (
 // 	IsGenreInUse(id int) (bool, error)
 // }
 
-// Concrete implementation
 type GenreRepository struct {
 	db *sql.DB
 }
