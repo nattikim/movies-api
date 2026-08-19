@@ -6,29 +6,20 @@ import (
 	"movies-api/internal/model"
 )
 
-type ActorRepository interface {
-	CreateActor(actor model.ActorRequest) (int, error)
-	GetActorByID(id int) (model.Actor, error)
-	GetAllActors() ([]model.Actor, error)
-	UpdateActor(id int, actor model.ActorRequest) error
-	DeleteActor(id int) error
-	IsActorInUse(id int) (bool, error)
-}
-
 // Concrete implementation
-type actorRepository struct {
+type ActorRepository struct {
 	db *sql.DB
 }
 
 // NewActorRepository creates an ActorRepository and injects the database dependency.
-func NewActorRepository(db *sql.DB) ActorRepository {
-	return &actorRepository{
+func NewActorRepository(db *sql.DB) *ActorRepository {
+	return &ActorRepository{
 		db: db,
 	}
 }
 
 // CreateActor creates an actor and saves it to the database.
-func (r *actorRepository) CreateActor(actor model.ActorRequest) (int, error) {
+func (r *ActorRepository) CreateActor(actor model.ActorRequest) (int, error) {
 	query := `
 		INSERT INTO actors (name, birth_date)
 		VALUES (?, ?)
@@ -52,7 +43,7 @@ func (r *actorRepository) CreateActor(actor model.ActorRequest) (int, error) {
 }
 
 // GetActorByID gets an existing actor by ID.
-func (r *actorRepository) GetActorByID(id int) (model.Actor, error) {
+func (r *ActorRepository) GetActorByID(id int) (model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
@@ -74,7 +65,7 @@ func (r *actorRepository) GetActorByID(id int) (model.Actor, error) {
 }
 
 // GetAllActors gets all actors from the database.
-func (r *actorRepository) GetAllActors() ([]model.Actor, error) {
+func (r *ActorRepository) GetAllActors() ([]model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
@@ -110,7 +101,7 @@ func (r *actorRepository) GetAllActors() ([]model.Actor, error) {
 	return actors, nil
 }
 
-func (r *actorRepository) UpdateActor(id int, actor model.ActorRequest) error {
+func (r *ActorRepository) UpdateActor(id int, actor model.ActorRequest) error {
 	result, err := r.db.Exec(`
 		UPDATE actors
 		SET name = ?, birth_date = ?
@@ -135,7 +126,7 @@ func (r *actorRepository) UpdateActor(id int, actor model.ActorRequest) error {
 
 	return nil
 }
-func (r *actorRepository) DeleteActor(id int) error {
+func (r *ActorRepository) DeleteActor(id int) error {
 	result, err := r.db.Exec(`
 		DELETE FROM actors
 		WHERE id = ?
@@ -157,7 +148,7 @@ func (r *actorRepository) DeleteActor(id int) error {
 }
 
 // IsActorInUse is going to be called by service when a delete request come
-func (r *actorRepository) IsActorInUse(id int) (bool, error) {
+func (r *ActorRepository) IsActorInUse(id int) (bool, error) {
 	query := `
 		SELECT EXISTS(
 			SELECT 1

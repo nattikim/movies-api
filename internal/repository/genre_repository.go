@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"movies-api/internal/model"
@@ -8,35 +9,35 @@ import (
 
 // TODO: move this to errors
 
-type GenreRepository interface {
-	CreateGenre(genre model.GenreRequest) (int, error)
-	GetGenreByID(id int) (model.Genre, error)
-	GetAllGenres() ([]model.Genre, error)
-	UpdateGenre(id int, name *string) error
-	DeleteGenre(id int) error
-	IsGenreInUse(id int) (bool, error)
-}
+// type GenreRepository interface {
+// 	CreateGenre(genre model.GenreRequest) (int, error)
+// 	GetGenreByID(id int) (model.Genre, error)
+// 	GetAllGenres() ([]model.Genre, error)
+// 	UpdateGenre(id int, name *string) error
+// 	DeleteGenre(id int) error
+// 	IsGenreInUse(id int) (bool, error)
+// }
 
 // Concrete implementation
-type genreRepository struct {
+type GenreRepository struct {
 	db *sql.DB
 }
 
 // NewGenreRepository creates a GenreRepository and injects the database dependency.
-func NewGenreRepository(db *sql.DB) GenreRepository {
-	return &genreRepository{
+func NewGenreRepository(db *sql.DB) *GenreRepository {
+	return &GenreRepository{
 		db: db,
 	}
 }
 
 // CreateGenre creates genre and saves db validated genre request
-func (r *genreRepository) CreateGenre(genre model.GenreRequest) (int, error) {
+func (r *GenreRepository) CreateGenre(ctx context.Context, genre model.GenreRequest) (int, error) {
 	query := `
         INSERT INTO genres (name)
         VALUES (?)
     `
 
-	result, err := r.db.Exec(query, genre.Name)
+	result, err := r.db.ExecContext(ctx, query, genre.Name)
 	if err != nil {
 		return 0, err
 	}
@@ -50,16 +51,15 @@ func (r *genreRepository) CreateGenre(genre model.GenreRequest) (int, error) {
 }
 
 // GetGenreByID get existing genre by ID
-func (r *genreRepository) GetGenreByID(id int) (model.Genre, error) {
+func (r *GenreRepository) GetGenreByID(ctx context.Context, id int) (model.Genre, error) {
 	query := `
 		SELECT id, name
 		FROM genres
 		WHERE id = ?
 	`
-
 	var genre model.Genre
 
-	err := r.db.QueryRow(query, id).Scan(
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
 		&genre.ID,
 		&genre.Name,
 	)
@@ -71,11 +71,11 @@ func (r *genreRepository) GetGenreByID(id int) (model.Genre, error) {
 }
 
 // GetAllGenres brings all genre entities from db
-func (r *genreRepository) GetAllGenres() ([]model.Genre, error) {
+func (r *GenreRepository) GetAllGenres(ctx context.Context) ([]model.Genre, error) {
 	query := `
 		SELECT id, name FROM genres
 	`
-	rows, err := r.db.Query(query)
+	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, err
 	}
@@ -106,15 +106,16 @@ func (r *genreRepository) GetAllGenres() ([]model.Genre, error) {
 
 // UpdateGenre updates existing entity
 // TODO: related movies handler
-func (r *genreRepository) UpdateGenre(id int, name *string) error {
+func (r *GenreRepository) UpdateGenre(ctx context.Context, id int, name *string) error {
 	if name == nil {
 		return nil
 	}
-	result, err := r.db.Exec(`
+	result, err := r.db.ExecContext(ctx, `
         UPDATE genres
         SET name = ?
         WHERE id = ?
     `, *name, id)
+	// todo: check
 
 	if err != nil {
 		return err
@@ -133,9 +134,8 @@ func (r *genreRepository) UpdateGenre(id int, name *string) error {
 }
 
 // DeleteGenre deletes existing entity or throws error
-// TODO: related movies
-func (r *genreRepository) DeleteGenre(id int) error {
-	result, err := r.db.Exec(`
+func (r *GenreRepository) DeleteGenre(ctx context.Context, id int) error {
+	result, err := r.db.ExecContext(ctx, `
         DELETE FROM genres
         WHERE id = ?
     `, id)
@@ -157,7 +157,7 @@ func (r *genreRepository) DeleteGenre(id int) error {
 }
 
 // IsGenreInUse is going to be called by service when a delete request come
-func (r *genreRepository) IsGenreInUse(id int) (bool, error) {
+func (r *GenreRepository) IsGenreInUse(ctx context.Context, id int) (bool, error) {
 	query := `
 		SELECT EXISTS(
 			SELECT 1
@@ -168,7 +168,7 @@ func (r *genreRepository) IsGenreInUse(id int) (bool, error) {
 
 	var exists bool
 
-	err := r.db.QueryRow(query, id).Scan(&exists)
+	err := r.db.QueryRowContext(ctx, query, id).Scan(&exists)
 	if err != nil {
 		return false, err
 	}

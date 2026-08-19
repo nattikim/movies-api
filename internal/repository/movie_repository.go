@@ -1,41 +1,33 @@
 package repository
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"movies-api/internal/model"
 )
 
-type MovieRepository interface {
-	CreateMovie(movie model.MovieRequest) (int, error)
-	GetMovieByID(id int) (model.Movie, error)
-	GetAllMovies() ([]model.Movie, error)
-	UpdateMovie(id int, movie model.MovieRequest) error
-	DeleteMovie(id int) error
-	AddGenresToMovie(movieID int, genreIDs []int) error
-	AddActorsToMovie(movieID int, actorIDs []int) error
-}
-
 // Concrete implementation
-type movieRepository struct {
+type MovieRepository struct {
 	db *sql.DB
 }
 
 // NewMovieRepository creates a MovieRepository and injects the database dependency.
-func NewMovieRepository(db *sql.DB) MovieRepository {
-	return &movieRepository{
+func NewMovieRepository(db *sql.DB) *MovieRepository {
+	return &MovieRepository{
 		db: db,
 	}
 }
 
 // CreateMovie creates movie and saves db validated movie request
-func (r *movieRepository) CreateMovie(movie model.MovieRequest) (int, error) {
+func (r *MovieRepository) CreateMovie(ctx context.Context, movie model.MovieRequest) (int, error) {
 	query := `
         INSERT INTO movies (title, release_year, duration)
         VALUES (?, ?, ?)
     `
 
-	result, err := r.db.Exec(
+	result, err := r.db.ExecContext(
+		ctx,
 		query,
 		movie.Title,
 		movie.ReleaseYear,
@@ -54,13 +46,12 @@ func (r *movieRepository) CreateMovie(movie model.MovieRequest) (int, error) {
 }
 
 // GetMovieByID get existing movie by ID
-func (r *movieRepository) GetMovieByID(id int) (model.Movie, error) {
+func (r *MovieRepository) GetMovieByID(id int) (model.Movie, error) {
 	query := `
 		SELECT id, title, release_year, duration
 		FROM movies
 		WHERE id = ?
 	`
-
 	var movie model.Movie
 
 	err := r.db.QueryRow(query, id).Scan(
@@ -78,7 +69,7 @@ func (r *movieRepository) GetMovieByID(id int) (model.Movie, error) {
 
 // GetAllMovies brings all movie entities from db
 // todo: pagination will be added
-func (r *movieRepository) GetAllMovies() ([]model.Movie, error) {
+func (r *MovieRepository) GetAllMovies() ([]model.Movie, error) {
 	query := `
 		SELECT id, title, release_year, duration
 		FROM movies
@@ -113,7 +104,7 @@ func (r *movieRepository) GetAllMovies() ([]model.Movie, error) {
 
 	return movies, nil
 }
-func (r *movieRepository) UpdateMovie(id int, movie model.MovieRequest) error {
+func (r *MovieRepository) UpdateMovie(id int, movie model.MovieRequest) error {
 	result, err := r.db.Exec(`
 		UPDATE movies
 		SET title = ?, release_year = ?, duration = ?
@@ -141,7 +132,7 @@ func (r *movieRepository) UpdateMovie(id int, movie model.MovieRequest) error {
 }
 
 // DeleteMovie deletes existing movie or throws
-func (r *movieRepository) DeleteMovie(id int) error {
+func (r *MovieRepository) DeleteMovie(id int) error {
 	// transaction is letting us execute all that queries
 	// or rollback all actions if an error accures it takes back all actions
 	tx, err := r.db.Begin()
@@ -186,7 +177,7 @@ func (r *movieRepository) DeleteMovie(id int) error {
 }
 
 // AddActorsToMovie adds genre to movie genre must be checked in service
-func (r *movieRepository) AddActorsToMovie(movieID int, actorIDs []int) error {
+func (r *MovieRepository) AddActorsToMovie(movieID int, actorIDs []int) error {
 	for _, actorID := range actorIDs {
 		_, err := r.db.Exec(`
 			INSERT INTO movie_actors (movie_id, actor_id)
@@ -202,7 +193,7 @@ func (r *movieRepository) AddActorsToMovie(movieID int, actorIDs []int) error {
 }
 
 // AddGenresToMovie adds genre to movie genre must be checked in service
-func (r *movieRepository) AddGenresToMovie(movieID int, genreIDs []int) error {
+func (r *MovieRepository) AddGenresToMovie(movieID int, genreIDs []int) error {
 	for _, genreID := range genreIDs {
 		_, err := r.db.Exec(`
 			INSERT INTO movie_genres (movie_id, genre_id)
