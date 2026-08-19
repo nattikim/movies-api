@@ -20,7 +20,7 @@ func NewActorRepository(db *sql.DB) *ActorRepository {
 }
 
 // CreateActor creates an actor and saves it to the database.
-func (r *ActorRepository) CreateActor(ctx context.Context, actor model.ActorRequest) (int, error) {
+func (r *ActorRepository) Create(ctx context.Context, actor model.ActorRequest) (int, error) {
 	query := `
 		INSERT INTO actors (name, birth_date)
 		VALUES (?, ?)
@@ -44,7 +44,7 @@ func (r *ActorRepository) CreateActor(ctx context.Context, actor model.ActorRequ
 }
 
 // GetActorByID gets an existing actor by ID.
-func (r *ActorRepository) GetActorByID(ctx context.Context, id int) (model.Actor, error) {
+func (r *ActorRepository) GetByID(ctx context.Context, id int) (model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
@@ -66,7 +66,7 @@ func (r *ActorRepository) GetActorByID(ctx context.Context, id int) (model.Actor
 }
 
 // GetAllActors gets all actors from the database.
-func (r *ActorRepository) GetAllActors(ctx context.Context) ([]model.Actor, error) {
+func (r *ActorRepository) GetAll(ctx context.Context) ([]model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
@@ -102,7 +102,7 @@ func (r *ActorRepository) GetAllActors(ctx context.Context) ([]model.Actor, erro
 	return actors, nil
 }
 
-func (r *ActorRepository) UpdateActor(ctx context.Context, id int, actor model.ActorRequest) error {
+func (r *ActorRepository) Update(ctx context.Context, id int, actor model.ActorRequest) error {
 	result, err := r.db.ExecContext(ctx, `
 		UPDATE actors
 		SET name = ?, birth_date = ?
@@ -127,7 +127,7 @@ func (r *ActorRepository) UpdateActor(ctx context.Context, id int, actor model.A
 
 	return nil
 }
-func (r *ActorRepository) DeleteActor(ctx context.Context, id int) error {
+func (r *ActorRepository) Delete(ctx context.Context, id int) error {
 	result, err := r.db.ExecContext(ctx, `
 		DELETE FROM actors
 		WHERE id = ?
@@ -149,7 +149,7 @@ func (r *ActorRepository) DeleteActor(ctx context.Context, id int) error {
 }
 
 // IsActorInUse is going to be called by service when a delete request come
-func (r *ActorRepository) IsActorInUse(ctx context.Context, id int) (bool, error) {
+func (r *ActorRepository) IsInUse(ctx context.Context, id int) (bool, error) {
 	query := `
 		SELECT EXISTS(
 			SELECT 1

@@ -20,7 +20,7 @@ func NewMovieRepository(db *sql.DB) *MovieRepository {
 }
 
 // CreateMovie creates movie and saves db validated movie request
-func (r *MovieRepository) CreateMovie(ctx context.Context, movie model.MovieRequest) (int, error) {
+func (r *MovieRepository) Create(ctx context.Context, movie model.MovieRequest) (int, error) {
 	query := `
         INSERT INTO movies (title, release_year, duration)
         VALUES (?, ?, ?)
@@ -46,7 +46,7 @@ func (r *MovieRepository) CreateMovie(ctx context.Context, movie model.MovieRequ
 }
 
 // GetMovieByID get existing movie by ID
-func (r *MovieRepository) GetMovieByID(ctx context.Context, id int) (model.Movie, error) {
+func (r *MovieRepository) GetByID(ctx context.Context, id int) (model.Movie, error) {
 	query := `
 		SELECT id, title, release_year, duration
 		FROM movies
@@ -69,7 +69,7 @@ func (r *MovieRepository) GetMovieByID(ctx context.Context, id int) (model.Movie
 
 // GetAllMovies brings all movie entities from db
 // todo: pagination will be added
-func (r *MovieRepository) GetAllMovies(ctx context.Context) ([]model.Movie, error) {
+func (r *MovieRepository) GetAll(ctx context.Context) ([]model.Movie, error) {
 	query := `
 		SELECT id, title, release_year, duration
 		FROM movies
@@ -104,7 +104,7 @@ func (r *MovieRepository) GetAllMovies(ctx context.Context) ([]model.Movie, erro
 
 	return movies, nil
 }
-func (r *MovieRepository) UpdateMovie(ctx context.Context, id int, movie model.MovieRequest) error {
+func (r *MovieRepository) Update(ctx context.Context, id int, movie model.MovieRequest) error {
 	result, err := r.db.ExecContext(ctx, `
 		UPDATE movies
 		SET title = ?, release_year = ?, duration = ?
@@ -132,7 +132,7 @@ func (r *MovieRepository) UpdateMovie(ctx context.Context, id int, movie model.M
 }
 
 // DeleteMovie deletes existing movie or throws
-func (r *MovieRepository) DeleteMovie(ctx context.Context, id int) error {
+func (r *MovieRepository) Delete(ctx context.Context, id int) error {
 	// transaction is letting us execute all that queries
 	// or rollback all actions if an error accures it takes back all actions
 	tx, err := r.db.Begin()

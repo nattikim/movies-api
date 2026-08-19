@@ -30,7 +30,7 @@ func NewGenreRepository(db *sql.DB) *GenreRepository {
 }
 
 // CreateGenre creates genre and saves db validated genre request
-func (r *GenreRepository) CreateGenre(ctx context.Context, genre model.GenreRequest) (int, error) {
+func (r *GenreRepository) Create(ctx context.Context, genre model.GenreRequest) (int, error) {
 	query := `
         INSERT INTO genres (name)
         VALUES (?)
@@ -50,7 +50,7 @@ func (r *GenreRepository) CreateGenre(ctx context.Context, genre model.GenreRequ
 }
 
 // GetGenreByID get existing genre by ID
-func (r *GenreRepository) GetGenreByID(ctx context.Context, id int) (model.Genre, error) {
+func (r *GenreRepository) GetByID(ctx context.Context, id int) (model.Genre, error) {
 	query := `
 		SELECT id, name
 		FROM genres
@@ -70,7 +70,7 @@ func (r *GenreRepository) GetGenreByID(ctx context.Context, id int) (model.Genre
 }
 
 // GetAllGenres brings all genre entities from db
-func (r *GenreRepository) GetAllGenres(ctx context.Context) ([]model.Genre, error) {
+func (r *GenreRepository) GetAll(ctx context.Context) ([]model.Genre, error) {
 	query := `
 		SELECT id, name FROM genres
 	`
@@ -105,7 +105,7 @@ func (r *GenreRepository) GetAllGenres(ctx context.Context) ([]model.Genre, erro
 
 // UpdateGenre updates existing entity
 // TODO: related movies handler
-func (r *GenreRepository) UpdateGenre(ctx context.Context, id int, name *string) error {
+func (r *GenreRepository) Update(ctx context.Context, id int, name *string) error {
 	if name == nil {
 		return nil
 	}
@@ -133,7 +133,7 @@ func (r *GenreRepository) UpdateGenre(ctx context.Context, id int, name *string)
 }
 
 // DeleteGenre deletes existing entity or throws error
-func (r *GenreRepository) DeleteGenre(ctx context.Context, id int) error {
+func (r *GenreRepository) Delete(ctx context.Context, id int) error {
 	result, err := r.db.ExecContext(ctx, `
         DELETE FROM genres
         WHERE id = ?
@@ -156,7 +156,7 @@ func (r *GenreRepository) DeleteGenre(ctx context.Context, id int) error {
 }
 
 // IsGenreInUse is going to be called by service when a delete request come
-func (r *GenreRepository) IsGenreInUse(ctx context.Context, id int) (bool, error) {
+func (r *GenreRepository) IsInUse(ctx context.Context, id int) (bool, error) {
 	query := `
 		SELECT EXISTS(
 			SELECT 1
