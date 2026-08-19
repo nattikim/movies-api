@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"movies-api/internal/model"
@@ -19,13 +20,13 @@ func NewActorRepository(db *sql.DB) *ActorRepository {
 }
 
 // CreateActor creates an actor and saves it to the database.
-func (r *ActorRepository) CreateActor(actor model.ActorRequest) (int, error) {
+func (r *ActorRepository) CreateActor(ctx context.Context, actor model.ActorRequest) (int, error) {
 	query := `
 		INSERT INTO actors (name, birth_date)
 		VALUES (?, ?)
 	`
 
-	result, err := r.db.Exec(
+	result, err := r.db.ExecContext(ctx,
 		query,
 		actor.Name,
 		actor.BirthDate,
@@ -43,7 +44,7 @@ func (r *ActorRepository) CreateActor(actor model.ActorRequest) (int, error) {
 }
 
 // GetActorByID gets an existing actor by ID.
-func (r *ActorRepository) GetActorByID(id int) (model.Actor, error) {
+func (r *ActorRepository) GetActorByID(ctx context.Context, id int) (model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
@@ -52,7 +53,7 @@ func (r *ActorRepository) GetActorByID(id int) (model.Actor, error) {
 
 	var actor model.Actor
 
-	err := r.db.QueryRow(query, id).Scan(
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
 		&actor.ID,
 		&actor.Name,
 		&actor.BirthDate,
@@ -65,13 +66,13 @@ func (r *ActorRepository) GetActorByID(id int) (model.Actor, error) {
 }
 
 // GetAllActors gets all actors from the database.
-func (r *ActorRepository) GetAllActors() ([]model.Actor, error) {
+func (r *ActorRepository) GetAllActors(ctx context.Context) ([]model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
 	`
 
-	rows, err := r.db.Query(query)
+	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, err
 	}
@@ -101,8 +102,8 @@ func (r *ActorRepository) GetAllActors() ([]model.Actor, error) {
 	return actors, nil
 }
 
-func (r *ActorRepository) UpdateActor(id int, actor model.ActorRequest) error {
-	result, err := r.db.Exec(`
+func (r *ActorRepository) UpdateActor(ctx context.Context, id int, actor model.ActorRequest) error {
+	result, err := r.db.ExecContext(ctx, `
 		UPDATE actors
 		SET name = ?, birth_date = ?
 		WHERE id = ?
@@ -126,8 +127,8 @@ func (r *ActorRepository) UpdateActor(id int, actor model.ActorRequest) error {
 
 	return nil
 }
-func (r *ActorRepository) DeleteActor(id int) error {
-	result, err := r.db.Exec(`
+func (r *ActorRepository) DeleteActor(ctx context.Context, id int) error {
+	result, err := r.db.ExecContext(ctx, `
 		DELETE FROM actors
 		WHERE id = ?
 	`, id)
@@ -148,7 +149,7 @@ func (r *ActorRepository) DeleteActor(id int) error {
 }
 
 // IsActorInUse is going to be called by service when a delete request come
-func (r *ActorRepository) IsActorInUse(id int) (bool, error) {
+func (r *ActorRepository) IsActorInUse(ctx context.Context, id int) (bool, error) {
 	query := `
 		SELECT EXISTS(
 			SELECT 1
@@ -159,7 +160,7 @@ func (r *ActorRepository) IsActorInUse(id int) (bool, error) {
 
 	var exists bool
 
-	err := r.db.QueryRow(query, id).Scan(&exists)
+	err := r.db.QueryRowContext(ctx, query, id).Scan(&exists)
 	if err != nil {
 		return false, err
 	}
