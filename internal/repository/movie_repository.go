@@ -46,7 +46,7 @@ func (r *MovieRepository) CreateMovie(ctx context.Context, movie model.MovieRequ
 }
 
 // GetMovieByID get existing movie by ID
-func (r *MovieRepository) GetMovieByID(id int) (model.Movie, error) {
+func (r *MovieRepository) GetMovieByID(ctx context.Context, id int) (model.Movie, error) {
 	query := `
 		SELECT id, title, release_year, duration
 		FROM movies
@@ -54,7 +54,7 @@ func (r *MovieRepository) GetMovieByID(id int) (model.Movie, error) {
 	`
 	var movie model.Movie
 
-	err := r.db.QueryRow(query, id).Scan(
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
 		&movie.ID,
 		&movie.Title,
 		&movie.ReleaseYear,
@@ -69,12 +69,12 @@ func (r *MovieRepository) GetMovieByID(id int) (model.Movie, error) {
 
 // GetAllMovies brings all movie entities from db
 // todo: pagination will be added
-func (r *MovieRepository) GetAllMovies() ([]model.Movie, error) {
+func (r *MovieRepository) GetAllMovies(ctx context.Context) ([]model.Movie, error) {
 	query := `
 		SELECT id, title, release_year, duration
 		FROM movies
 	`
-	rows, err := r.db.Query(query)
+	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, err
 	}
@@ -104,8 +104,8 @@ func (r *MovieRepository) GetAllMovies() ([]model.Movie, error) {
 
 	return movies, nil
 }
-func (r *MovieRepository) UpdateMovie(id int, movie model.MovieRequest) error {
-	result, err := r.db.Exec(`
+func (r *MovieRepository) UpdateMovie(ctx context.Context, id int, movie model.MovieRequest) error {
+	result, err := r.db.ExecContext(ctx, `
 		UPDATE movies
 		SET title = ?, release_year = ?, duration = ?
 		WHERE id = ?
@@ -132,7 +132,7 @@ func (r *MovieRepository) UpdateMovie(id int, movie model.MovieRequest) error {
 }
 
 // DeleteMovie deletes existing movie or throws
-func (r *MovieRepository) DeleteMovie(id int) error {
+func (r *MovieRepository) DeleteMovie(ctx context.Context, id int) error {
 	// transaction is letting us execute all that queries
 	// or rollback all actions if an error accures it takes back all actions
 	tx, err := r.db.Begin()
@@ -142,21 +142,21 @@ func (r *MovieRepository) DeleteMovie(id int) error {
 
 	defer tx.Rollback()
 
-	if _, err := tx.Exec(`
+	if _, err := tx.ExecContext(ctx, `
 		DELETE FROM movie_genres
 		WHERE movie_id = ?
 	`, id); err != nil {
 		return err
 	}
 
-	if _, err := tx.Exec(`
+	if _, err := tx.ExecContext(ctx, `
 		DELETE FROM movie_actors
 		WHERE movie_id = ?
 	`, id); err != nil {
 		return err
 	}
 
-	result, err := tx.Exec(`
+	result, err := tx.ExecContext(ctx, `
 		DELETE FROM movies
 		WHERE id = ?
 	`, id)
@@ -177,9 +177,9 @@ func (r *MovieRepository) DeleteMovie(id int) error {
 }
 
 // AddActorsToMovie adds genre to movie genre must be checked in service
-func (r *MovieRepository) AddActorsToMovie(movieID int, actorIDs []int) error {
+func (r *MovieRepository) AddActorsToMovie(ctx context.Context, movieID int, actorIDs []int) error {
 	for _, actorID := range actorIDs {
-		_, err := r.db.Exec(`
+		_, err := r.db.ExecContext(ctx, `
 			INSERT INTO movie_actors (movie_id, actor_id)
 			VALUES (?, ?)
 		`, movieID, actorID)
@@ -193,9 +193,9 @@ func (r *MovieRepository) AddActorsToMovie(movieID int, actorIDs []int) error {
 }
 
 // AddGenresToMovie adds genre to movie genre must be checked in service
-func (r *MovieRepository) AddGenresToMovie(movieID int, genreIDs []int) error {
+func (r *MovieRepository) AddGenresToMovie(ctx context.Context, movieID int, genreIDs []int) error {
 	for _, genreID := range genreIDs {
-		_, err := r.db.Exec(`
+		_, err := r.db.ExecContext(ctx, `
 			INSERT INTO movie_genres (movie_id, genre_id)
 			VALUES (?, ?)
 		`, movieID, genreID)
