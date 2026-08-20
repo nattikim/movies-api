@@ -26,7 +26,7 @@ func (s *MovieService) Create(ctx context.Context, req model.MovieRequest) (*mod
 	if releaseYear < 1900 {
 		return nil, fmt.Errorf("%w: release year  cannot be earlier than 1900", model.ErrInvalidInput)
 	}
-	duration := req.ReleaseYear
+	duration := req.Duration
 	if duration < 1 {
 		return nil, fmt.Errorf("%w: duration  cannot be smaller than 1", model.ErrInvalidInput)
 	}
