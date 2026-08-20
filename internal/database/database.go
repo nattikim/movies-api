@@ -49,7 +49,7 @@ func migrate(db *sql.DB) error {
 		);
 		CREATE TABLE IF NOT EXISTS genres(
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL
+            name TEXT NOT NULL UNIQUE COLLATE NOCASE
 		);
 		CREATE TABLE IF NOT EXISTS actors(
 			id INTEGER PRIMARY KEY AUTOINCREMENT,

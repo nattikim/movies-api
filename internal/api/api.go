@@ -5,13 +5,21 @@ import (
 	"log"
 	"net/http"
 	"time"
+
+	"movies-api/internal/handler"
+	"movies-api/internal/repository"
+	"movies-api/internal/service"
 )
 
-// Run starts the HTTP Server on the given port using the prepared database connection.
+// Run starts the HTTP Server on the given port with all layers wired.
 func Run(port string, db *sql.DB) error {
+	repo := repository.NewRepository(db)
+	svc := service.NewService(repo)
+	h := handler.NewHandler(svc)
+
 	server := &http.Server{
 		Addr:              ":" + port,
-		Handler:           router(db),
+		Handler:           router(h),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
