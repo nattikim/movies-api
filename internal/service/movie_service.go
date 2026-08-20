@@ -42,3 +42,10 @@ func (s *MovieService) Create(ctx context.Context, req model.MovieRequest) (*mod
 		Duration:    duration,
 	}, nil
 }
+func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
+	response, err := s.movieRepo.GetAll(ctx)
+	if err != nil {
+		return nil, model.ErrNotFound
+	}
+	return response, nil
+}

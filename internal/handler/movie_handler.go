@@ -31,3 +31,13 @@ func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusCreated, genre)
 }
+func (h *MovieHandler) GetAll(w http.ResponseWriter, r *http.Request) {
+
+	genre, err := h.movieService.GetAll(r.Context())
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	WriteJSON(w, http.StatusAccepted, genre)
+}
