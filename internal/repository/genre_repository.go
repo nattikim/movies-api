@@ -7,17 +7,6 @@ import (
 	"movies-api/internal/model"
 )
 
-// TODO: move this to errors
-
-// type GenreRepository interface {
-// 	CreateGenre(genre model.GenreRequest) (int, error)
-// 	GetGenreByID(id int) (model.Genre, error)
-// 	GetAllGenres() ([]model.Genre, error)
-// 	UpdateGenre(id int, name *string) error
-// 	DeleteGenre(id int) error
-// 	IsGenreInUse(id int) (bool, error)
-// }
-
 type GenreRepository struct {
 	db *sql.DB
 }
@@ -29,7 +18,7 @@ func NewGenreRepository(db *sql.DB) *GenreRepository {
 	}
 }
 
-// CreateGenre creates genre and saves db validated genre request
+// Create adds new genre to the database. It returns assigned ID of the genre.
 func (r *GenreRepository) Create(ctx context.Context, name string) (int, error) {
 	query := `INSERT INTO genres (name) VALUES (?)`
 	result, err := r.db.ExecContext(ctx, query, name)
@@ -45,7 +34,7 @@ func (r *GenreRepository) Create(ctx context.Context, name string) (int, error) 
 	return int(id), nil
 }
 
-// GetGenreByID get existing genre by ID
+// GetByID get existing genre by ID
 func (r *GenreRepository) GetByID(ctx context.Context, id int) (*model.Genre, error) {
 	query := `SELECT id, name FROM genres WHERE id = ?`
 	var genre model.Genre
@@ -61,7 +50,7 @@ func (r *GenreRepository) GetByID(ctx context.Context, id int) (*model.Genre, er
 	return &genre, nil
 }
 
-// GetAllGenres brings all genre entities from db
+// GetAll brings all genre entities from db
 func (r *GenreRepository) GetAll(ctx context.Context) ([]model.Genre, error) {
 	query := `
 		SELECT id, name FROM genres
@@ -95,8 +84,7 @@ func (r *GenreRepository) GetAll(ctx context.Context) ([]model.Genre, error) {
 	return genres, nil
 }
 
-// UpdateGenre updates existing entity
-// TODO: related movies handler
+// Update updates existing genre entity
 func (r *GenreRepository) Update(ctx context.Context, id int, name *string) error {
 	if name == nil {
 		return nil
@@ -124,7 +112,7 @@ func (r *GenreRepository) Update(ctx context.Context, id int, name *string) erro
 	return nil
 }
 
-// DeleteGenre deletes existing entity or throws error
+// Delete deletes existing genre entity or throws error
 func (r *GenreRepository) Delete(ctx context.Context, id int) error {
 	result, err := r.db.ExecContext(ctx, `
         DELETE FROM genres
@@ -147,7 +135,7 @@ func (r *GenreRepository) Delete(ctx context.Context, id int) error {
 	return nil
 }
 
-// IsGenreInUse is going to be called by service when a delete request come
+// IsInUse checks if the genre is in use by any movie
 func (r *GenreRepository) IsInUse(ctx context.Context, id int) (bool, error) {
 	query := `
 		SELECT EXISTS(
