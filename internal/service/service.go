@@ -3,11 +3,11 @@ package service
 import "movies-api/internal/repository"
 
 type Service struct {
-	Genre *GenreService
+	GenreService *GenreService
 }
 
 func NewService(repo *repository.Repository) *Service {
 	return &Service{
-		Genre: NewGenreService(repo.GenreRepo),
+		GenreService: NewGenreService(repo.GenreRepo),
 	}
 }

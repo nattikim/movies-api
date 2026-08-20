@@ -8,6 +8,6 @@ type Handler struct {
 
 func NewHandler(s *service.Service) *Handler {
 	return &Handler{
-		Genre: NewGenreHandler(s.Genre),
+		Genre: NewGenreHandler(s.GenreService),
 	}
 }
