@@ -1,4 +1,8 @@
 .DS_Store
 
 bin/
+<<<<<<< HEAD
 data/
+=======
+data/*.db
+>>>>>>> origin/main
