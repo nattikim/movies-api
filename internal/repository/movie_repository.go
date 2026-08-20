@@ -1,0 +1,209 @@
+package repository
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"movies-api/internal/model"
+)
+
+// Concrete implementation
+type MovieRepository struct {
+	db *sql.DB
+}
+
+// NewMovieRepository creates a MovieRepository and injects the database dependency.
+func NewMovieRepository(db *sql.DB) *MovieRepository {
+	return &MovieRepository{
+		db: db,
+	}
+}
+
+// CreateMovie creates movie and saves db validated movie request
+func (r *MovieRepository) Create(ctx context.Context, movie model.MovieRequest) (int, error) {
+	query := `
+        INSERT INTO movies (title, release_year, duration)
+        VALUES (?, ?, ?)
+    `
+
+	result, err := r.db.ExecContext(
+		ctx,
+		query,
+		movie.Title,
+		movie.ReleaseYear,
+		movie.Duration,
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	id, err := result.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+
+	return int(id), nil
+}
+
+// GetMovieByID get existing movie by ID
+func (r *MovieRepository) GetByID(ctx context.Context, id int) (model.Movie, error) {
+	query := `
+		SELECT id, title, release_year, duration
+		FROM movies
+		WHERE id = ?
+	`
+	var movie model.Movie
+
+	err := r.db.QueryRowContext(ctx, query, id).Scan(
+		&movie.ID,
+		&movie.Title,
+		&movie.ReleaseYear,
+		&movie.Duration,
+	)
+	if err != nil {
+		return model.Movie{}, err
+	}
+
+	return movie, nil
+}
+
+// GetAllMovies brings all movie entities from db
+// todo: pagination will be added
+func (r *MovieRepository) GetAll(ctx context.Context) ([]model.Movie, error) {
+	query := `
+		SELECT id, title, release_year, duration
+		FROM movies
+	`
+	rows, err := r.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var movies []model.Movie
+
+	for rows.Next() {
+		var movie model.Movie
+
+		err := rows.Scan(
+			&movie.ID,
+			&movie.Title,
+			&movie.ReleaseYear,
+			&movie.Duration,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		movies = append(movies, movie)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return movies, nil
+}
+func (r *MovieRepository) Update(ctx context.Context, id int, movie model.MovieRequest) error {
+	result, err := r.db.ExecContext(ctx, `
+		UPDATE movies
+		SET title = ?, release_year = ?, duration = ?
+		WHERE id = ?
+	`,
+		movie.Title,
+		movie.ReleaseYear,
+		movie.Duration,
+		id,
+	)
+	if err != nil {
+		return err
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("movie Entity not found with %d id to update", id)
+	}
+
+	return nil
+}
+
+// DeleteMovie deletes existing movie or throws
+func (r *MovieRepository) Delete(ctx context.Context, id int) error {
+	// transaction is letting us execute all that queries
+	// or rollback all actions if an error accures it takes back all actions
+	tx, err := r.db.Begin()
+	if err != nil {
+		return err
+	}
+
+	defer tx.Rollback()
+
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM movie_genres
+		WHERE movie_id = ?
+	`, id); err != nil {
+		return err
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM movie_actors
+		WHERE movie_id = ?
+	`, id); err != nil {
+		return err
+	}
+
+	result, err := tx.ExecContext(ctx, `
+		DELETE FROM movies
+		WHERE id = ?
+	`, id)
+	if err != nil {
+		return err
+	}
+	// TODO : we should carry this check to service
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("movie with id %d not found", id)
+	}
+
+	return tx.Commit()
+}
+
+// AddActorsToMovie adds genre to movie genre must be checked in service
+func (r *MovieRepository) AddActorsToMovie(ctx context.Context, movieID int, actorIDs []int) error {
+	for _, actorID := range actorIDs {
+		_, err := r.db.ExecContext(ctx, `
+			INSERT INTO movie_actors (movie_id, actor_id)
+			VALUES (?, ?)
+		`, movieID, actorID)
+
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// AddGenresToMovie adds genre to movie genre must be checked in service
+func (r *MovieRepository) AddGenresToMovie(ctx context.Context, movieID int, genreIDs []int) error {
+	for _, genreID := range genreIDs {
+		_, err := r.db.ExecContext(ctx, `
+			INSERT INTO movie_genres (movie_id, genre_id)
+			VALUES (?, ?)
+		`, movieID, genreID)
+
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}

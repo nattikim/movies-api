@@ -8,6 +8,6 @@ type Service struct {
 
 func NewService(repo *repository.Repository) *Service {
 	return &Service{
-		Genre: NewGenreService(repo.Genre),
+		Genre: NewGenreService(repo.GenreRepo),
 	}
 }

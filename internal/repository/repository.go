@@ -3,11 +3,15 @@ package repository
 import "database/sql"
 
 type Repository struct {
-	Genre *GenreRepository
+	MovieRepo *MovieRepository
+	GenreRepo *GenreRepository
+	ActorRepo *ActorRepository
 }
 
 func NewRepository(db *sql.DB) *Repository {
 	return &Repository{
-		Genre: NewGenreRepository(db),
+		MovieRepo: NewMovieRepository(db),
+		GenreRepo: NewGenreRepository(db),
+		ActorRepo: NewActorRepository(db),
 	}
 }
