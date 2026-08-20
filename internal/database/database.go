@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"os"
+	"path/filepath"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -11,6 +13,11 @@ import (
 // OpenAndMigrate is creating tables into database if they does not exist
 // Its working like .sql file embedding required tables into database when program works
 func OpenAndMigrate(path string) (*sql.DB, error) {
+	dir := filepath.Dir(path)
+
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return nil, fmt.Errorf("create database directory: %w", err)
+	}
 	db, err := sql.Open("sqlite3", path)
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
@@ -29,7 +36,7 @@ func OpenAndMigrate(path string) (*sql.DB, error) {
 		db.Close()
 		return nil, fmt.Errorf("migrate database: %w", err)
 	}
-
+	// RepoInsertTest(db)
 	return db, nil
 }
 func migrate(db *sql.DB) error {
