@@ -34,3 +34,13 @@ func (h *GenreHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusCreated, genre)
 }
+
+func (h *GenreHandler) GetAll(w http.ResponseWriter, r *http.Request) {
+	genres, err := h.genreService.GetAll(r.Context())
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	WriteJSON(w, http.StatusOK, genres)
+}

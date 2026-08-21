@@ -33,3 +33,11 @@ func (s *GenreService) Create(ctx context.Context, req model.CreateGenre) (*mode
 		Name: name,
 	}, nil
 }
+
+func (s *GenreService) GetAll(ctx context.Context) ([]model.Genre, error) {
+	genres, err := s.genreRepo.GetAll(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return genres, nil
+}
