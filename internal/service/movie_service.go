@@ -1,0 +1,52 @@
+package service
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"movies-api/internal/model"
+	"movies-api/internal/repository"
+)
+
+type MovieService struct {
+	movieRepo *repository.MovieRepository
+}
+
+func NewMovieService(movieRepo *repository.MovieRepository) *MovieService {
+	return &MovieService{movieRepo: movieRepo}
+}
+
+func (s *MovieService) Create(ctx context.Context, req model.MovieRequest) (*model.Movie, error) {
+	title := strings.TrimSpace(req.Title)
+	if title == "" {
+		return nil, fmt.Errorf("%w: title name cannot be empty", model.ErrInvalidInput)
+	}
+	req.Title = title
+	releaseYear := req.ReleaseYear
+	if releaseYear < 1900 {
+		return nil, fmt.Errorf("%w: release year  cannot be earlier than 1900", model.ErrInvalidInput)
+	}
+	duration := req.Duration
+	if duration < 1 {
+		return nil, fmt.Errorf("%w: duration  cannot be smaller than 1", model.ErrInvalidInput)
+	}
+	id, err := s.movieRepo.Create(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+
+	return &model.Movie{
+		ID:          id,
+		Title:       title,
+		ReleaseYear: releaseYear,
+		Duration:    duration,
+	}, nil
+}
+func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
+	response, err := s.movieRepo.GetAll(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
+}
