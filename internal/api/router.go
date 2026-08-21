@@ -12,7 +12,7 @@ func router(h *handler.Handler) http.Handler {
 	mux.HandleFunc("GET /health", handler.Health)
 
 	mux.HandleFunc("POST /api/genres", h.Genre.Create)
-  mux.HandleFunc("GET /api/genres", h.Genre.GetAll)
+	mux.HandleFunc("GET /api/genres", h.Genre.GetAll)
 	mux.HandleFunc("GET /api/genres/{id}", h.Genre.GetByID)
 
 	return mux

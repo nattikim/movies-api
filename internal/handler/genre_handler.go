@@ -51,12 +51,12 @@ func (h *GenreHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	genre, err := h.genreService.GetByID(r.Context(), id)
-  if err != nil {
+	if err != nil {
 		WriteError(w, err)
 		return
 	}
-  
-  WriteJSON(w, http.StatusOK, genre)
+
+	WriteJSON(w, http.StatusOK, genre)
 }
 
 func (h *GenreHandler) GetAll(w http.ResponseWriter, r *http.Request) {
