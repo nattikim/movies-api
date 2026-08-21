@@ -34,10 +34,24 @@ func (s *GenreService) Create(ctx context.Context, req model.CreateGenre) (*mode
 	}, nil
 }
 
+func (s *GenreService) GetByID(ctx context.Context, id int) (*model.Genre, error) {
+	if id <= 0 {
+		return nil, fmt.Errorf("%w '%d': genre id must be a positive integer", model.ErrInvalidInput, id)
+	}
+
+	genre, err := s.genreRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return genre, nil
+}
+
 func (s *GenreService) GetAll(ctx context.Context) ([]model.Genre, error) {
 	genres, err := s.genreRepo.GetAll(ctx)
 	if err != nil {
 		return nil, err
 	}
+
 	return genres, nil
 }

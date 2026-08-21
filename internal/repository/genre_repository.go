@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"movies-api/internal/model"
 )
@@ -41,7 +42,7 @@ func (r *GenreRepository) GetByID(ctx context.Context, id int) (*model.Genre, er
 
 	err := r.db.QueryRowContext(ctx, query, id).Scan(&genre.ID, &genre.Name)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, model.ErrNotFound
 		}
 		return nil, fmt.Errorf("query genre: %w", err)
