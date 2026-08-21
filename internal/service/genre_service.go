@@ -43,5 +43,15 @@ func (s *GenreService) GetByID(ctx context.Context, id int) (*model.Genre, error
 	if err != nil {
 		return nil, err
 	}
+  
 	return genre, nil
+}
+
+func (s *GenreService) GetAll(ctx context.Context) ([]model.Genre, error) {
+	genres, err := s.genreRepo.GetAll(ctx)
+	if err != nil {
+		return nil, err
+	}
+  
+	return genres, nil
 }
