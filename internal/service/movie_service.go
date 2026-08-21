@@ -22,6 +22,7 @@ func (s *MovieService) Create(ctx context.Context, req model.MovieRequest) (*mod
 	if title == "" {
 		return nil, fmt.Errorf("%w: title name cannot be empty", model.ErrInvalidInput)
 	}
+	req.Title = title
 	releaseYear := req.ReleaseYear
 	if releaseYear < 1900 {
 		return nil, fmt.Errorf("%w: release year  cannot be earlier than 1900", model.ErrInvalidInput)
@@ -45,7 +46,7 @@ func (s *MovieService) Create(ctx context.Context, req model.MovieRequest) (*mod
 func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
 	response, err := s.movieRepo.GetAll(ctx)
 	if err != nil {
-		return nil, model.ErrNotFound
+		return nil, err
 	}
 	return response, nil
 }
