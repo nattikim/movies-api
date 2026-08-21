@@ -29,7 +29,7 @@ func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	WriteJSON(w, http.StatusCreated, genre)
+	WriteJSON(w, http.StatusCreated, movie)
 }
 func (h *MovieHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	movies, err := h.movieService.GetAll(r.Context())
