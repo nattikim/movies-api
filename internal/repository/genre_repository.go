@@ -50,18 +50,17 @@ func (r *GenreRepository) GetByID(ctx context.Context, id int) (*model.Genre, er
 	return &genre, nil
 }
 
-// GetAll brings all genre entities from db
+// GetAll returns all genre entities in ascending order by ID
 func (r *GenreRepository) GetAll(ctx context.Context) ([]model.Genre, error) {
-	query := `
-		SELECT id, name FROM genres
-	`
+	query := `SELECT id, name FROM genres ORDER BY id ASC`
+
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("query all genres: %w", err)
 	}
 	defer rows.Close()
 
-	var genres []model.Genre
+	genres := make([]model.Genre, 0)
 
 	for rows.Next() {
 		var genre model.Genre
@@ -71,14 +70,14 @@ func (r *GenreRepository) GetAll(ctx context.Context) ([]model.Genre, error) {
 			&genre.Name,
 		)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("scan genre row: %w", err)
 		}
 
 		genres = append(genres, genre)
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("rows iteration: %w", err)
 	}
 
 	return genres, nil
