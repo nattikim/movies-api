@@ -23,7 +23,7 @@ func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	genre, err := h.movieService.Create(r.Context(), req)
+	movie, err := h.movieService.Create(r.Context(), req)
 	if err != nil {
 		WriteError(w, err)
 		return
