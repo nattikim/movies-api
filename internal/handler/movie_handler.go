@@ -6,6 +6,8 @@ import (
 	"movies-api/internal/model"
 	"movies-api/internal/service"
 	"net/http"
+	"strconv"
+	"strings"
 )
 
 type MovieHandler struct {
@@ -39,4 +41,27 @@ func (h *MovieHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	}
 
 	WriteJSON(w, http.StatusOK, movies)
+}
+func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
+	idRaw := strings.TrimSpace(r.PathValue("id"))
+	if idRaw == "" {
+		WriteError(w, fmt.Errorf("%w: movie id is required", model.ErrInvalidInput))
+		return
+	}
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || id < 1 {
+		WriteError(w, fmt.Errorf(
+			"%w: movie id must be a positive number",
+			model.ErrInvalidInput,
+		))
+		return
+	}
+
+	movie, err := h.movieService.GetByID(r.Context(), id)
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	WriteJSON(w, http.StatusOK, movie)
 }
