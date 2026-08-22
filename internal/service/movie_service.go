@@ -17,7 +17,7 @@ func NewMovieService(movieRepo *repository.MovieRepository) *MovieService {
 	return &MovieService{movieRepo: movieRepo}
 }
 
-func (s *MovieService) Create(ctx context.Context, req model.MovieRequest) (*model.Movie, error) {
+func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*model.Movie, error) {
 	title := strings.TrimSpace(req.Title)
 	if title == "" {
 		return nil, fmt.Errorf("%w: title name cannot be empty", model.ErrInvalidInput)
