@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"movies-api/internal/model"
 )
@@ -52,6 +53,7 @@ func (r *MovieRepository) GetByID(ctx context.Context, id int) (model.Movie, err
 		FROM movies
 		WHERE id = ?
 	`
+
 	var movie model.Movie
 
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
@@ -60,8 +62,13 @@ func (r *MovieRepository) GetByID(ctx context.Context, id int) (model.Movie, err
 		&movie.ReleaseYear,
 		&movie.Duration,
 	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return model.Movie{}, model.ErrNotFound
+	}
+
 	if err != nil {
-		return model.Movie{}, err
+		return model.Movie{}, fmt.Errorf("get movie by id: %w", err)
 	}
 
 	return movie, nil
@@ -74,13 +81,14 @@ func (r *MovieRepository) GetAll(ctx context.Context) ([]model.Movie, error) {
 		SELECT id, title, release_year, duration
 		FROM movies
 	`
+
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("query movies: %w", err)
 	}
 	defer rows.Close()
 
-	var movies []model.Movie
+	movies := make([]model.Movie, 0)
 
 	for rows.Next() {
 		var movie model.Movie
@@ -92,14 +100,14 @@ func (r *MovieRepository) GetAll(ctx context.Context) ([]model.Movie, error) {
 			&movie.Duration,
 		)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("scan movie: %w", err)
 		}
 
 		movies = append(movies, movie)
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("iterate movies: %w", err)
 	}
 
 	return movies, nil
@@ -125,7 +133,7 @@ func (r *MovieRepository) Update(ctx context.Context, id int, movie model.MovieR
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("movie Entity not found with %d id to update", id)
+		return fmt.Errorf("%w: movie with id %d", model.ErrNotFound, id)
 	}
 
 	return nil
@@ -170,7 +178,7 @@ func (r *MovieRepository) Delete(ctx context.Context, id int) error {
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("movie with id %d not found", id)
+		return fmt.Errorf("%w: movie with id %d", model.ErrNotFound, id)
 	}
 
 	return tx.Commit()
@@ -178,32 +186,41 @@ func (r *MovieRepository) Delete(ctx context.Context, id int) error {
 
 // AddActorsToMovie adds genre to movie genre must be checked in service
 func (r *MovieRepository) AddActorsToMovie(ctx context.Context, movieID int, actorIDs []int) error {
+	//  added transaction
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
 	for _, actorID := range actorIDs {
-		_, err := r.db.ExecContext(ctx, `
+		_, err := tx.ExecContext(ctx, `
 			INSERT INTO movie_actors (movie_id, actor_id)
 			VALUES (?, ?)
 		`, movieID, actorID)
-
 		if err != nil {
 			return err
 		}
 	}
 
-	return nil
+	return tx.Commit()
 }
 
 // AddGenresToMovie adds genre to movie genre must be checked in service
 func (r *MovieRepository) AddGenresToMovie(ctx context.Context, movieID int, genreIDs []int) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
 	for _, genreID := range genreIDs {
-		_, err := r.db.ExecContext(ctx, `
-			INSERT INTO movie_genres (movie_id, genre_id)
-			VALUES (?, ?)
-		`, movieID, genreID)
-
+		_, err := tx.ExecContext(ctx, `
+					INSERT INTO movie_genres (movie_id, genre_id)
+					VALUES (?, ?)
+				`, movieID, genreID)
 		if err != nil {
 			return err
 		}
 	}
-
-	return nil
+	return tx.Commit()
 }
