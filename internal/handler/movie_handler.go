@@ -19,7 +19,9 @@ func NewMovieHandler(movieService *service.MovieService) *MovieHandler {
 
 func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateMovie
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&req); err != nil {
 		WriteError(w, fmt.Errorf("%w: invalid request body", model.ErrInvalidInput))
 		return
 	}
@@ -49,8 +51,9 @@ func (h *MovieHandler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req model.UpdateMovieRequest
-
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&req); err != nil {
 		WriteError(w, fmt.Errorf(
 			"%w: request body: %w",
 			model.ErrInvalidInput,
