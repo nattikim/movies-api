@@ -50,3 +50,7 @@ func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
 	}
 	return response, nil
 }
+func (s *MovieService) Delete(ctx context.Context, id int) error {
+
+	return s.movieRepo.Delete(ctx, id)
+}
