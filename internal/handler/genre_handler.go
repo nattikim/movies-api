@@ -21,8 +21,10 @@ func NewGenreHandler(genreService *service.GenreService) *GenreHandler {
 
 func (h *GenreHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateGenre
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		WriteError(w, fmt.Errorf("%w: invalid request body", model.ErrInvalidInput))
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&req); err != nil {
+		WriteError(w, fmt.Errorf("%w: request body: %w", model.ErrInvalidInput, err))
 		return
 	}
 
