@@ -19,8 +19,8 @@ func NewActorRepository(db *sql.DB) *ActorRepository {
 	}
 }
 
-// CreateActor creates an actor and saves it to the database.
-func (r *ActorRepository) Create(ctx context.Context, actor model.ActorRequest) (int, error) {
+// Create adds new actor to the database.
+func (r *ActorRepository) Create(ctx context.Context, actor model.CreateActor) (int, error) {
 	query := `
 		INSERT INTO actors (name, birth_date)
 		VALUES (?, ?)
@@ -32,12 +32,12 @@ func (r *ActorRepository) Create(ctx context.Context, actor model.ActorRequest) 
 		actor.BirthDate,
 	)
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("insert actor: %w", err)
 	}
 
 	id, err := result.LastInsertId()
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("get last insert id: %w", err)
 	}
 
 	return int(id), nil

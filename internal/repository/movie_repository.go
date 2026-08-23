@@ -21,7 +21,7 @@ func NewMovieRepository(db *sql.DB) *MovieRepository {
 }
 
 // CreateMovie creates movie and saves db validated movie request
-func (r *MovieRepository) Create(ctx context.Context, movie model.MovieRequest) (int, error) {
+func (r *MovieRepository) Create(ctx context.Context, movie model.CreateMovie) (int, error) {
 	query := `
         INSERT INTO movies (title, release_year, duration)
         VALUES (?, ?, ?)
@@ -112,7 +112,7 @@ func (r *MovieRepository) GetAll(ctx context.Context) ([]model.Movie, error) {
 
 	return movies, nil
 }
-func (r *MovieRepository) Update(ctx context.Context, id int, movie model.MovieRequest) error {
+func (r *MovieRepository) Update(ctx context.Context, id int, movie model.CreateMovie) error {
 	result, err := r.db.ExecContext(ctx, `
 		UPDATE movies
 		SET title = ?, release_year = ?, duration = ?

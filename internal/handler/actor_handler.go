@@ -1,0 +1,33 @@
+package handler
+
+import (
+	"encoding/json"
+	"fmt"
+	"movies-api/internal/model"
+	"movies-api/internal/service"
+	"net/http"
+)
+
+type ActorHandler struct {
+	actorService *service.ActorService
+}
+
+func NewActorHandler(actorService *service.ActorService) *ActorHandler {
+	return &ActorHandler{actorService: actorService}
+}
+
+func (h *ActorHandler) Create(w http.ResponseWriter, r *http.Request) {
+	var req model.CreateActor
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		WriteError(w, fmt.Errorf("%w: request body: %w", model.ErrInvalidInput, err))
+		return
+	}
+
+	actor, err := h.actorService.Create(r.Context(), req)
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	WriteJSON(w, http.StatusCreated, actor)
+}
