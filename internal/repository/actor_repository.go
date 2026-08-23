@@ -68,20 +68,21 @@ func (r *ActorRepository) GetByID(ctx context.Context, id int) (*model.Actor, er
 	return &actor, nil
 }
 
-// GetAllActors gets all actors from the database.
+// GetAll returns all actors in ascending order by ID.
 func (r *ActorRepository) GetAll(ctx context.Context) ([]model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
+		ORDER BY id ASC
 	`
 
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("query all actors: %w", err)
 	}
 	defer rows.Close()
 
-	var actors []model.Actor
+	actors := make([]model.Actor, 0)
 
 	for rows.Next() {
 		var actor model.Actor
@@ -92,14 +93,14 @@ func (r *ActorRepository) GetAll(ctx context.Context) ([]model.Actor, error) {
 			&actor.BirthDate,
 		)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("scan actor row: %w", err)
 		}
 
 		actors = append(actors, actor)
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("rows iteration: %w", err)
 	}
 
 	return actors, nil

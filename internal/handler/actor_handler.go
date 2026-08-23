@@ -20,7 +20,9 @@ func NewActorHandler(actorService *service.ActorService) *ActorHandler {
 
 func (h *ActorHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateActor
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&req); err != nil {
 		WriteError(w, fmt.Errorf("%w: request body: %w", model.ErrInvalidInput, err))
 		return
 	}
@@ -48,10 +50,21 @@ func (h *ActorHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	actor, err := h.actorService.GetByID(r.Context(), id)
+  if err != nil {
+		WriteError(w, err)
+		return
+	}
+  
+  WriteJSON(w, http.StatusOK, actor)
+}
+
+
+func (h *ActorHandler) GetAll(w http.ResponseWriter, r *http.Request) {
+	actors, err := h.actorService.GetAll(r.Context())
 	if err != nil {
 		WriteError(w, err)
 		return
 	}
 
-	WriteJSON(w, http.StatusOK, actor)
+	WriteJSON(w, http.StatusOK, actors)
 }
