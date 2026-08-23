@@ -85,28 +85,23 @@ func (r *GenreRepository) GetAll(ctx context.Context) ([]model.Genre, error) {
 }
 
 // Update updates existing genre entity
-func (r *GenreRepository) Update(ctx context.Context, id int, name *string) error {
-	if name == nil {
-		return nil
-	}
+func (r *GenreRepository) Update(ctx context.Context, id int, name string) error {
 	result, err := r.db.ExecContext(ctx, `
         UPDATE genres
         SET name = ?
         WHERE id = ?
-    `, *name, id)
-	// todo: check
-
+    `, name, id)
 	if err != nil {
-		return err
+		return fmt.Errorf("update genre: %w", err)
 	}
 
 	rows, err := result.RowsAffected()
 	if err != nil {
-		return err
+		return fmt.Errorf("rows affected: %w", err)
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("genre Entity not found with %d id to update", id)
+		return model.ErrNotFound
 	}
 
 	return nil

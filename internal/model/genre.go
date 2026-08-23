@@ -8,3 +8,7 @@ type Genre struct {
 type CreateGenre struct {
 	Name string `json:"name"`
 }
+
+type UpdateGenre struct {
+	Name *string `json:"name"`
+}
