@@ -50,11 +50,25 @@ func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
 	}
 	return response, nil
 }
+func (s *MovieService) GetByID(ctx context.Context, id int) (*model.Movie, error) {
+	if id < 1 {
+		return nil, fmt.Errorf("%w: invalid movie id", model.ErrInvalidInput)
+	}
+
+	movie, err := s.movieRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return &movie, nil
+}
+
 func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovieRequest) (*model.Movie, error) {
 	movie, err := s.movieRepo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+
 	if req.Title == nil && req.Duration == nil && req.ReleaseYear == nil {
 		return nil, model.ErrInvalidInput
 	}
