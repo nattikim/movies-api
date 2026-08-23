@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"movies-api/internal/model"
 )
@@ -43,14 +44,13 @@ func (r *ActorRepository) Create(ctx context.Context, actor model.CreateActor) (
 	return int(id), nil
 }
 
-// GetActorByID gets an existing actor by ID.
-func (r *ActorRepository) GetByID(ctx context.Context, id int) (model.Actor, error) {
+// GetByID returns an existing actor by ID.
+func (r *ActorRepository) GetByID(ctx context.Context, id int) (*model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
 		WHERE id = ?
 	`
-
 	var actor model.Actor
 
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
@@ -59,10 +59,13 @@ func (r *ActorRepository) GetByID(ctx context.Context, id int) (model.Actor, err
 		&actor.BirthDate,
 	)
 	if err != nil {
-		return model.Actor{}, err
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, model.ErrNotFound
+		}
+		return nil, fmt.Errorf("query actor: %w", err)
 	}
 
-	return actor, nil
+	return &actor, nil
 }
 
 // GetAll returns all actors in ascending order by ID.
