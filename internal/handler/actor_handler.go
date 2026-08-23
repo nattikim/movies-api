@@ -50,14 +50,13 @@ func (h *ActorHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	actor, err := h.actorService.GetByID(r.Context(), id)
-  if err != nil {
+	if err != nil {
 		WriteError(w, err)
 		return
 	}
-  
-  WriteJSON(w, http.StatusOK, actor)
-}
 
+	WriteJSON(w, http.StatusOK, actor)
+}
 
 func (h *ActorHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	actors, err := h.actorService.GetAll(r.Context())

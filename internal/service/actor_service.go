@@ -54,11 +54,11 @@ func (s *ActorService) GetByID(ctx context.Context, id int) (*model.Actor, error
 	}
 
 	actor, err := s.actorRepo.GetByID(ctx, id)
-  if err != nil {
+	if err != nil {
 		return nil, err
 	}
-  
-  return actor, nil
+
+	return actor, nil
 }
 
 func (s *ActorService) GetAll(ctx context.Context) ([]model.Actor, error) {

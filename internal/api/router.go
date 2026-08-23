@@ -22,7 +22,7 @@ func router(h *handler.Handler) http.Handler {
 
 	mux.HandleFunc("POST /api/actors", h.Actor.Create)
 	mux.HandleFunc("GET /api/actors", h.Actor.GetAll)
-  mux.HandleFunc("GET /api/actors/{id}", h.Actor.GetByID)
+	mux.HandleFunc("GET /api/actors/{id}", h.Actor.GetByID)
 
 	return mux
 }
