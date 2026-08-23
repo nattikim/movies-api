@@ -18,7 +18,9 @@ func NewActorHandler(actorService *service.ActorService) *ActorHandler {
 
 func (h *ActorHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateActor
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&req); err != nil {
 		WriteError(w, fmt.Errorf("%w: request body: %w", model.ErrInvalidInput, err))
 		return
 	}
