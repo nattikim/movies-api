@@ -6,13 +6,12 @@ type Actor struct {
 	BirthDate string `json:"birthDate"`
 }
 
-// ActorRequest to take user requests
-type ActorRequest struct {
-	Name      string `json:"name"`
-	BirthDate string `json:"birthDate"` //ISO 8601 YYYY-MM-DD
-}
-
 type CreateActor struct {
 	Name      string `json:"name"`
 	BirthDate string `json:"birthDate"`
+}
+
+type UpdateActor struct {
+	Name      *string `json:"name"`
+	BirthDate *string `json:"birthDate"`
 }
