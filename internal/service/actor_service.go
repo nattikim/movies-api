@@ -47,3 +47,16 @@ func (s *ActorService) Create(ctx context.Context, req model.CreateActor) (*mode
 		BirthDate: birthDate,
 	}, nil
 }
+
+func (s *ActorService) GetByID(ctx context.Context, id int) (*model.Actor, error) {
+	if id <= 0 {
+		return nil, fmt.Errorf("%w: id must be a positive integer", model.ErrInvalidInput)
+	}
+
+	actor, err := s.actorRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return actor, nil
+}
