@@ -19,8 +19,10 @@ func NewMovieHandler(movieService *service.MovieService) *MovieHandler {
 }
 
 func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
-	var req model.MovieRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	var req model.CreateMovie
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&req); err != nil {
 		WriteError(w, fmt.Errorf("%w: invalid request body", model.ErrInvalidInput))
 		return
 	}
@@ -43,6 +45,7 @@ func (h *MovieHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, movies)
 }
 func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
+func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	if idRaw == "" {
 		WriteError(w, fmt.Errorf("%w: movie id is required", model.ErrInvalidInput))
@@ -57,7 +60,8 @@ func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.movieService.Delete(r.Context(), id); err != nil {
+	movie, err := h.movieService.GetByID(r.Context(), id)
+	if err != nil {
 		WriteError(w, err)
 		return
 	}

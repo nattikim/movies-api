@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"movies-api/internal/model"
 )
@@ -19,8 +20,8 @@ func NewActorRepository(db *sql.DB) *ActorRepository {
 	}
 }
 
-// CreateActor creates an actor and saves it to the database.
-func (r *ActorRepository) Create(ctx context.Context, actor model.ActorRequest) (int, error) {
+// Create adds new actor to the database.
+func (r *ActorRepository) Create(ctx context.Context, actor model.CreateActor) (int, error) {
 	query := `
 		INSERT INTO actors (name, birth_date)
 		VALUES (?, ?)
@@ -32,25 +33,24 @@ func (r *ActorRepository) Create(ctx context.Context, actor model.ActorRequest) 
 		actor.BirthDate,
 	)
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("insert actor: %w", err)
 	}
 
 	id, err := result.LastInsertId()
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("get last insert id: %w", err)
 	}
 
 	return int(id), nil
 }
 
-// GetActorByID gets an existing actor by ID.
-func (r *ActorRepository) GetByID(ctx context.Context, id int) (model.Actor, error) {
+// GetByID returns an existing actor by ID.
+func (r *ActorRepository) GetByID(ctx context.Context, id int) (*model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
 		WHERE id = ?
 	`
-
 	var actor model.Actor
 
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
@@ -59,26 +59,30 @@ func (r *ActorRepository) GetByID(ctx context.Context, id int) (model.Actor, err
 		&actor.BirthDate,
 	)
 	if err != nil {
-		return model.Actor{}, err
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, model.ErrNotFound
+		}
+		return nil, fmt.Errorf("query actor: %w", err)
 	}
 
-	return actor, nil
+	return &actor, nil
 }
 
-// GetAllActors gets all actors from the database.
+// GetAll returns all actors in ascending order by ID.
 func (r *ActorRepository) GetAll(ctx context.Context) ([]model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
+		ORDER BY id ASC
 	`
 
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("query all actors: %w", err)
 	}
 	defer rows.Close()
 
-	var actors []model.Actor
+	actors := make([]model.Actor, 0)
 
 	for rows.Next() {
 		var actor model.Actor
@@ -89,14 +93,14 @@ func (r *ActorRepository) GetAll(ctx context.Context) ([]model.Actor, error) {
 			&actor.BirthDate,
 		)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("scan actor row: %w", err)
 		}
 
 		actors = append(actors, actor)
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("rows iteration: %w", err)
 	}
 
 	return actors, nil
