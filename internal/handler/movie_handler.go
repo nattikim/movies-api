@@ -44,6 +44,28 @@ func (h *MovieHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusOK, movies)
 }
+func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
+	idRaw := strings.TrimSpace(r.PathValue("id"))
+	if idRaw == "" {
+		WriteError(w, fmt.Errorf("%w: movie id is required", model.ErrInvalidInput))
+		return
+	}
+	id, err := strconv.Atoi(idRaw)
+	if err != nil || id < 1 {
+		WriteError(w, fmt.Errorf(
+			"%w: movie id must be a positive number",
+			model.ErrInvalidInput,
+		))
+		return
+	}
+
+	if err := h.movieService.Delete(r.Context(), id); err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
 func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	if idRaw == "" {

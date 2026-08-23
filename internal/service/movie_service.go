@@ -50,6 +50,10 @@ func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
 	}
 	return response, nil
 }
+func (s *MovieService) Delete(ctx context.Context, id int) error {
+
+	return s.movieRepo.Delete(ctx, id)
+}
 func (s *MovieService) GetByID(ctx context.Context, id int) (*model.Movie, error) {
 	if id < 1 {
 		return nil, fmt.Errorf("%w: invalid movie id", model.ErrInvalidInput)
