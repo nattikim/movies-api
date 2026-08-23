@@ -19,6 +19,7 @@ func router(h *handler.Handler) http.Handler {
 	mux.HandleFunc("GET /api/genres/{id}", h.Genre.GetByID)
 
 	mux.HandleFunc("POST /api/actors", h.Actor.Create)
+	mux.HandleFunc("GET /api/actors", h.Actor.GetAll)
 
 	return mux
 }

@@ -31,3 +31,13 @@ func (h *ActorHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusCreated, actor)
 }
+
+func (h *ActorHandler) GetAll(w http.ResponseWriter, r *http.Request) {
+	actors, err := h.actorService.GetAll(r.Context())
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	WriteJSON(w, http.StatusOK, actors)
+}
