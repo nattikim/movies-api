@@ -55,6 +55,14 @@ func (s *MovieService) GetByID(ctx context.Context, id int) (*model.Movie, error
 		return nil, fmt.Errorf("%w: invalid movie id", model.ErrInvalidInput)
 	}
 
+	movie, err := s.movieRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return &movie, nil
+}
+
 func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovieRequest) (*model.Movie, error) {
 	movie, err := s.movieRepo.GetByID(ctx, id)
 	if err != nil {
