@@ -67,7 +67,25 @@ func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// GetAllWithPage usage GET /api/movies/pagination/?page={page}&pageSize={pageSize}
 func (h *MovieHandler) GetAllWithPage(w http.ResponseWriter, r *http.Request) {
+	// this is to avoid /api/movies/pagination/?page={page}&pageSize={pageSize}&somethingElse={somethingElse}
+	allowed := map[string]bool{
+		"page":     true,
+		"pageSize": true,
+	}
+
+	for key := range r.URL.Query() {
+		if !allowed[key] {
+			WriteError(w, fmt.Errorf(
+				"%w: unknown query parameter %q",
+				model.ErrInvalidInput,
+				key,
+			))
+			return
+		}
+	}
+	// Default values
 	page := 1
 	pageSize := 10
 
@@ -80,7 +98,6 @@ func (h *MovieHandler) GetAllWithPage(w http.ResponseWriter, r *http.Request) {
 			))
 			return
 		}
-
 		page = value
 	}
 
