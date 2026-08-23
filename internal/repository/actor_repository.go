@@ -106,7 +106,7 @@ func (r *ActorRepository) GetAll(ctx context.Context) ([]model.Actor, error) {
 	return actors, nil
 }
 
-func (r *ActorRepository) Update(ctx context.Context, id int, actor model.ActorRequest) error {
+func (r *ActorRepository) Update(ctx context.Context, id int, actor model.CreateActor) error {
 	result, err := r.db.ExecContext(ctx, `
 		UPDATE actors
 		SET name = ?, birth_date = ?
@@ -117,16 +117,16 @@ func (r *ActorRepository) Update(ctx context.Context, id int, actor model.ActorR
 		id,
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("update actor: %w", err)
 	}
 
 	rows, err := result.RowsAffected()
 	if err != nil {
-		return err
+		return fmt.Errorf("rows affected: %w", err)
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("actor Entity not found with %d id to delete", id)
+		return model.ErrNotFound
 	}
 
 	return nil
