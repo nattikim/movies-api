@@ -55,3 +55,26 @@ func (s *GenreService) GetAll(ctx context.Context) ([]model.Genre, error) {
 
 	return genres, nil
 }
+
+func (s *GenreService) Update(ctx context.Context, id int, req model.UpdateGenre) (*model.Genre, error) {
+	if id <= 0 {
+		return nil, fmt.Errorf("%w '%d': genre id must be a positive integer", model.ErrInvalidInput, id)
+	}
+	if req.Name == nil {
+		return nil, fmt.Errorf("%w: name is required for update", model.ErrInvalidInput)
+	}
+
+	name := strings.TrimSpace(*req.Name)
+	if name == "" {
+		return nil, fmt.Errorf("%w: genre name cannot be empty", model.ErrInvalidInput)
+	}
+
+	if err := s.genreRepo.Update(ctx, id, name); err != nil {
+		return nil, err
+	}
+
+	return &model.Genre{
+		ID:   id,
+		Name: name,
+	}, nil
+}
