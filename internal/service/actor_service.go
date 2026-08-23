@@ -47,3 +47,12 @@ func (s *ActorService) Create(ctx context.Context, req model.CreateActor) (*mode
 		BirthDate: birthDate,
 	}, nil
 }
+
+func (s *ActorService) GetAll(ctx context.Context) ([]model.Actor, error) {
+	actors, err := s.actorRepo.GetAll(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return actors, nil
+}
