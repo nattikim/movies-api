@@ -30,6 +30,7 @@ func router(h *handler.Handler) http.Handler {
 	mux.HandleFunc("GET /api/actors", h.Actor.GetAll)
 	mux.HandleFunc("GET /api/actors/{id}", h.Actor.GetByID)
 	mux.HandleFunc("PATCH /api/actors/{id}", h.Actor.Update)
+	mux.HandleFunc("DELETE /api/actors/{id}", h.Actor.Delete)
 
 	return mux
 }

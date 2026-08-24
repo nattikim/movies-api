@@ -103,6 +103,28 @@ func (s *ActorService) Update(ctx context.Context, id int, req model.UpdateActor
 	return actor, nil
 }
 
+func (s *ActorService) Delete(ctx context.Context, id int, force bool) error {
+	if id <= 0 {
+		return fmt.Errorf("%w '%d': actor id must be a positive integer", model.ErrInvalidInput, id)
+	}
+
+	_, err := s.actorRepo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	inUse, err := s.actorRepo.IsInUse(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	if inUse && !force {
+		return fmt.Errorf("%w: actor is in use by movies, use ?force=true to delete", model.ErrConflict)
+	}
+
+	return s.actorRepo.Delete(ctx, id)
+}
+
 func parseBirthDate(birthDate string) (string, error) {
 	birthDate = strings.TrimSpace(birthDate)
 	if birthDate == "" {
