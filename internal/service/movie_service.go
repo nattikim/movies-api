@@ -10,11 +10,16 @@ import (
 )
 
 type MovieService struct {
-	movieRepo *repository.MovieRepository
+	movieRepo    *repository.MovieRepository
+	genreService *GenreService
+	actorService *ActorService
 }
 
-func NewMovieService(movieRepo *repository.MovieRepository) *MovieService {
-	return &MovieService{movieRepo: movieRepo}
+func NewMovieService(movieRepo *repository.MovieRepository, genreService *GenreService, actorService *ActorService) *MovieService {
+	return &MovieService{
+		movieRepo:    movieRepo,
+		genreService: genreService,
+		actorService: actorService}
 }
 
 func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*model.Movie, error) {
@@ -127,4 +132,39 @@ func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovie
 		return nil, err
 	}
 	return &movie, nil
+}
+func (s *MovieService) AddGenres(
+	ctx context.Context,
+	movieID int,
+	genreIDs []int,
+) error {
+	// Make sure the movie exists.
+	_, err := s.movieRepo.GetByID(ctx, movieID)
+	if err != nil {
+		return err
+	}
+
+	if len(genreIDs) == 0 {
+		return fmt.Errorf(
+			"%w: at least one genre id is required",
+			model.ErrInvalidInput,
+		)
+	}
+
+	// Make sure every genre exists.
+	for _, genreID := range genreIDs {
+		if genreID < 1 {
+			return fmt.Errorf(
+				"%w: genre id must be a positive number",
+				model.ErrInvalidInput,
+			)
+		}
+
+		_, err := s.genreService.GetByID(ctx, genreID)
+		if err != nil {
+			return err
+		}
+	}
+
+	return s.movieRepo.AddGenresToMovie(ctx, movieID, genreIDs)
 }
