@@ -133,38 +133,49 @@ func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovie
 	}
 	return &movie, nil
 }
-func (s *MovieService) AddGenres(
-	ctx context.Context,
-	movieID int,
-	genreIDs []int,
-) error {
+func (s *MovieService) AddGenres(ctx context.Context, movieID int, genreIDs []int) error {
 	// Make sure the movie exists.
 	_, err := s.movieRepo.GetByID(ctx, movieID)
 	if err != nil {
-		return err
+		return fmt.Errorf("movie with %w id is not exist ", model.ErrInvalidInput)
 	}
-
 	if len(genreIDs) == 0 {
-		return fmt.Errorf(
-			"%w: at least one genre id is required",
-			model.ErrInvalidInput,
-		)
+		return fmt.Errorf("%w: at least one genre id is required", model.ErrInvalidInput)
 	}
-
 	// Make sure every genre exists.
 	for _, genreID := range genreIDs {
 		if genreID < 1 {
-			return fmt.Errorf(
-				"%w: genre id must be a positive number",
-				model.ErrInvalidInput,
-			)
+			return fmt.Errorf("%w: genre id must be a positive number", model.ErrInvalidInput)
 		}
-
 		_, err := s.genreService.GetByID(ctx, genreID)
 		if err != nil {
-			return err
+			return fmt.Errorf("%w: genre with %d id is not found", model.ErrInvalidInput, genreID)
 		}
 	}
 
 	return s.movieRepo.AddGenresToMovie(ctx, movieID, genreIDs)
+}
+
+func (s *MovieService) AddActors(ctx context.Context, movieID int, actorIDs []int) error {
+	if len(actorIDs) == 0 {
+		return fmt.Errorf("%w: at least one actor id is required", model.ErrInvalidInput)
+	}
+
+	// Check movie exists
+	if _, err := s.movieRepo.GetByID(ctx, movieID); err != nil {
+		return fmt.Errorf("movie with %w id is not exist ", model.ErrInvalidInput)
+	}
+
+	// Check every actor exists
+	for _, actorID := range actorIDs {
+		if actorID < 1 {
+			return fmt.Errorf("%w: actor id must be a positive number", model.ErrInvalidInput)
+		}
+
+		if _, err := s.actorService.GetByID(ctx, actorID); err != nil {
+			return fmt.Errorf("%w: actor with %d id is not found", model.ErrInvalidInput, actorID)
+		}
+	}
+
+	return s.movieRepo.AddActorsToMovie(ctx, movieID, actorIDs)
 }
