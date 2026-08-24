@@ -10,7 +10,7 @@ import (
 )
 
 // WriteJSON sends a JSON response with the specified HTTP status code.
-func WriteJSON(w http.ResponseWriter, status int, data any) { // TODO: define data type?
+func WriteJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	if data != nil {
@@ -27,6 +27,8 @@ func WriteError(w http.ResponseWriter, err error) {
 		status = http.StatusNotFound
 	case errors.Is(err, model.ErrInvalidInput):
 		status = http.StatusBadRequest
+	case errors.Is(err, model.ErrConflict):
+		status = http.StatusConflict
 	}
 
 	WriteJSON(w, status, model.ErrorResponse{Error: err.Error()})
