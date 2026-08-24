@@ -134,11 +134,7 @@ func (h *MovieHandler) AddGenres(w http.ResponseWriter, r *http.Request) {
 	decoder.DisallowUnknownFields()
 
 	if err := decoder.Decode(&req); err != nil {
-		WriteError(w, fmt.Errorf(
-			"%w: request body: %w",
-			model.ErrInvalidInput,
-			err,
-		))
+		WriteError(w, fmt.Errorf("%w: request body: %w", model.ErrInvalidInput, err))
 		return
 	}
 
@@ -146,6 +142,36 @@ func (h *MovieHandler) AddGenres(w http.ResponseWriter, r *http.Request) {
 		r.Context(),
 		movieID,
 		req.GenreIDs,
+	); err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
+	idRaw := strings.TrimSpace(r.PathValue("id"))
+
+	movieID, err := strconv.Atoi(idRaw)
+	if err != nil || movieID < 1 {
+		WriteError(w, fmt.Errorf("%w: movie id must be a positive number", model.ErrInvalidInput))
+		return
+	}
+
+	var req model.AddActorsToMovieRequest
+
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+
+	if err := decoder.Decode(&req); err != nil {
+		WriteError(w, fmt.Errorf("%w: request body: %w", model.ErrInvalidInput, err))
+		return
+	}
+
+	if err := h.movieService.AddActors(
+		r.Context(),
+		movieID,
+		req.ActorIDs,
 	); err != nil {
 		WriteError(w, err)
 		return
