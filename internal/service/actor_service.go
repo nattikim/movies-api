@@ -3,10 +3,11 @@ package service
 import (
 	"context"
 	"fmt"
-	"movies-api/internal/model"
-	"movies-api/internal/repository"
 	"strings"
 	"time"
+
+	"movies-api/internal/model"
+	"movies-api/internal/repository"
 )
 
 type ActorService struct {
@@ -23,17 +24,9 @@ func (s *ActorService) Create(ctx context.Context, req model.CreateActor) (*mode
 		return nil, fmt.Errorf("%w: actor name cannot be empty", model.ErrInvalidInput)
 	}
 
-	birthDate := strings.TrimSpace(req.BirthDate)
-	if birthDate == "" {
-		return nil, fmt.Errorf("%w: birth date cannot be empty", model.ErrInvalidInput)
-	}
-
-	parsedDate, err := time.Parse("2006-01-02", birthDate)
+	birthDate, err := parseBirthDate(req.BirthDate)
 	if err != nil {
-		return nil, fmt.Errorf("%w '%s': birth date must be in ISO 8601 format (YYYY-MM-DD)", model.ErrInvalidInput, birthDate)
-	}
-	if parsedDate.After(time.Now()) {
-		return nil, fmt.Errorf("%w '%s': birth date cannot be in the future", model.ErrInvalidInput, birthDate)
+		return nil, err
 	}
 
 	id, err := s.actorRepo.Create(ctx, model.CreateActor{Name: name, BirthDate: birthDate})
@@ -68,4 +61,60 @@ func (s *ActorService) GetAll(ctx context.Context) ([]model.Actor, error) {
 	}
 
 	return actors, nil
+}
+
+func (s *ActorService) Update(ctx context.Context, id int, req model.UpdateActor) (*model.Actor, error) {
+	if id <= 0 {
+		return nil, fmt.Errorf("%w: id must be a positive integer", model.ErrInvalidInput)
+	}
+	if req.Name == nil && req.BirthDate == nil {
+		return nil, fmt.Errorf("%w: at least one field must be provided for update", model.ErrInvalidInput)
+	}
+
+	actor, err := s.actorRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.Name != nil {
+		name := strings.TrimSpace(*req.Name)
+		if name == "" {
+			return nil, fmt.Errorf("%w: actor name cannot be empty", model.ErrInvalidInput)
+		}
+		actor.Name = name
+	}
+
+	if req.BirthDate != nil {
+		birthDate, err := parseBirthDate(*req.BirthDate)
+		if err != nil {
+			return nil, err
+		}
+		actor.BirthDate = birthDate
+	}
+
+	err = s.actorRepo.Update(ctx, id, model.CreateActor{
+		Name:      actor.Name,
+		BirthDate: actor.BirthDate,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return actor, nil
+}
+
+func parseBirthDate(birthDate string) (string, error) {
+	birthDate = strings.TrimSpace(birthDate)
+	if birthDate == "" {
+		return "", fmt.Errorf("%w: birth date cannot be empty", model.ErrInvalidInput)
+	}
+
+	parsedDate, err := time.Parse("2006-01-02", birthDate)
+	if err != nil {
+		return "", fmt.Errorf("%w '%s': birth date must be in ISO 8601 format (YYYY-MM-DD)", model.ErrInvalidInput, birthDate)
+	}
+	if parsedDate.After(time.Now()) {
+		return "", fmt.Errorf("%w '%s': birth date cannot be in the future", model.ErrInvalidInput, birthDate)
+	}
+	return birthDate, nil
 }

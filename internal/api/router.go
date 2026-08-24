@@ -25,6 +25,7 @@ func router(h *handler.Handler) http.Handler {
 	mux.HandleFunc("POST /api/actors", h.Actor.Create)
 	mux.HandleFunc("GET /api/actors", h.Actor.GetAll)
 	mux.HandleFunc("GET /api/actors/{id}", h.Actor.GetByID)
+	mux.HandleFunc("PATCH /api/actors/{id}", h.Actor.Update)
 
 	return mux
 }
