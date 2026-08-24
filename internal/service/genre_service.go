@@ -78,3 +78,24 @@ func (s *GenreService) Update(ctx context.Context, id int, req model.UpdateGenre
 		Name: name,
 	}, nil
 }
+
+func (s *GenreService) Delete(ctx context.Context, id int, force bool) error {
+	if id <= 0 {
+		return fmt.Errorf("%w '%d': genre id must be a positive integer", model.ErrInvalidInput, id)
+	}
+
+	_, err := s.genreRepo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	inUse, err := s.genreRepo.IsInUse(ctx, id)
+	if err != nil {
+		return err
+	}
+	if inUse && !force {
+		return fmt.Errorf("%w: genre is in use", model.ErrConflict)
+	}
+
+	return s.genreRepo.Delete(ctx, id)
+}

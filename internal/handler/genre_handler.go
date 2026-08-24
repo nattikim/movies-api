@@ -100,3 +100,26 @@ func (h *GenreHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusOK, genre)
 }
+
+func (h *GenreHandler) Delete(w http.ResponseWriter, r *http.Request) {
+	value := strings.TrimSpace(r.PathValue("id"))
+	if value == "" {
+		WriteError(w, fmt.Errorf("%w: genre id is required", model.ErrInvalidInput))
+		return
+	}
+
+	id, err := strconv.Atoi(value)
+	if err != nil || id <= 0 {
+		WriteError(w, fmt.Errorf("%w '%s': genre id must be a positive integer", model.ErrInvalidInput, value))
+		return
+	}
+
+	force := r.URL.Query().Get("force") == "true"
+
+	if err := h.genreService.Delete(r.Context(), id, force); err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
