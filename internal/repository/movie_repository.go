@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"movies-api/internal/model"
+	"strings"
 )
 
 // Concrete implementation
@@ -199,6 +200,9 @@ func (r *MovieRepository) AddActorsToMovie(ctx context.Context, movieID int, act
 			VALUES (?, ?)
 		`, movieID, actorID)
 		if err != nil {
+			if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+				return fmt.Errorf("%w: actor %d is already assigned to movie %d", model.ErrConflict, actorID, movieID)
+			}
 			return err
 		}
 	}
@@ -219,6 +223,9 @@ func (r *MovieRepository) AddGenresToMovie(ctx context.Context, movieID int, gen
 					VALUES (?, ?)
 				`, movieID, genreID)
 		if err != nil {
+			if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+				return fmt.Errorf("%w: genre %d is already assigned to movie %d", model.ErrConflict, genreID, movieID)
+			}
 			return err
 		}
 	}
