@@ -27,6 +27,8 @@ func WriteError(w http.ResponseWriter, err error) {
 		status = http.StatusNotFound
 	case errors.Is(err, model.ErrInvalidInput):
 		status = http.StatusBadRequest
+	case errors.Is(err, model.ErrConflict):
+		status = http.StatusConflict
 	}
 
 	WriteJSON(w, status, model.ErrorResponse{Error: err.Error()})
