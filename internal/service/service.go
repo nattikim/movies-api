@@ -9,9 +9,18 @@ type Service struct {
 }
 
 func NewService(repo *repository.Repository) *Service {
+	genreService := NewGenreService(repo.GenreRepo)
+	actorService := NewActorService(repo.ActorRepo)
+
+	movieService := NewMovieService(
+		repo.MovieRepo,
+		genreService,
+		actorService,
+	)
+
 	return &Service{
-		GenreService: NewGenreService(repo.GenreRepo),
-		ActorService: NewActorService(repo.ActorRepo),
-		MovieService: NewMovieService(repo.MovieRepo),
+		GenreService: genreService,
+		ActorService: actorService,
+		MovieService: movieService,
 	}
 }
