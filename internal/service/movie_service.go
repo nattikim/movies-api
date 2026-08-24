@@ -137,7 +137,7 @@ func (s *MovieService) AddGenres(ctx context.Context, movieID int, genreIDs []in
 	// Make sure the movie exists.
 	_, err := s.movieRepo.GetByID(ctx, movieID)
 	if err != nil {
-		return fmt.Errorf("movie with %w id is not exist ", model.ErrInvalidInput)
+		return fmt.Errorf("%w: movie with id %d is not exist", err, movieID)
 	}
 	if len(genreIDs) == 0 {
 		return fmt.Errorf("%w: at least one genre id is required", model.ErrInvalidInput)
