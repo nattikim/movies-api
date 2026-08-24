@@ -138,7 +138,7 @@ func (s *MovieService) AddGenres(ctx context.Context, movieID int, genreIDs []in
 		}
 		_, err := s.genreService.GetByID(ctx, genreID)
 		if err != nil {
-			return fmt.Errorf("%w: genre with %d id is not found", model.ErrInvalidInput, genreID)
+			return fmt.Errorf("%w: genre with %d id is not found", model.ErrNotFound, genreID)
 		}
 	}
 
