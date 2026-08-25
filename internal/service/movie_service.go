@@ -179,3 +179,9 @@ func (s *MovieService) AddActors(ctx context.Context, movieID int, actorIDs []in
 
 	return s.movieRepo.AddActorsToMovie(ctx, movieID, actorIDs)
 }
+func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([]model.Movie, error) {
+
+	// offset := (filter.Page - 1) * filter.PageSize
+
+	return nil, nil
+}
