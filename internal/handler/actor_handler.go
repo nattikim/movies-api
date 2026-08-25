@@ -97,3 +97,26 @@ func (h *ActorHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusOK, actor)
 }
+
+func (h *ActorHandler) Delete(w http.ResponseWriter, r *http.Request) {
+	value := strings.TrimSpace(r.PathValue("id"))
+	if value == "" {
+		WriteError(w, fmt.Errorf("%w: actor id is required", model.ErrInvalidInput))
+		return
+	}
+
+	id, err := strconv.Atoi(value)
+	if err != nil || id <= 0 {
+		WriteError(w, fmt.Errorf("%w '%s': actor id must be a positive integer", model.ErrInvalidInput, value))
+		return
+	}
+
+	force := r.URL.Query().Get("force") == "true"
+
+	if err := h.actorService.Delete(r.Context(), id, force); err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}

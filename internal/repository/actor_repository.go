@@ -131,25 +131,39 @@ func (r *ActorRepository) Update(ctx context.Context, id int, actor model.Create
 
 	return nil
 }
+
 func (r *ActorRepository) Delete(ctx context.Context, id int) error {
-	result, err := r.db.ExecContext(ctx, `
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM movie_actors
+		WHERE actor_id = ?
+	`, id); err != nil {
+		return fmt.Errorf("delete actor relations: %w", err)
+	}
+
+	result, err := tx.ExecContext(ctx, `
 		DELETE FROM actors
 		WHERE id = ?
 	`, id)
 	if err != nil {
-		return err
+		return fmt.Errorf("delete actor: %w", err)
 	}
 
 	rows, err := result.RowsAffected()
 	if err != nil {
-		return err
+		return fmt.Errorf("check rows affected: %w", err)
 	}
 
 	if rows == 0 {
-		return fmt.Errorf("actor Entity not found with %d id to delete", id)
+		return model.ErrNotFound
 	}
 
-	return nil
+	return tx.Commit()
 }
 
 // IsActorInUse is going to be called by service when a delete request come
