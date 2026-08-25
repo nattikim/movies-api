@@ -239,3 +239,69 @@ func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusNoContent)
 }
+func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+
+	filter := model.MovieFilter{
+		Page:     1,
+		PageSize: 10,
+	}
+
+	if raw := query.Get("genre"); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil || value < 1 {
+			WriteError(w, fmt.Errorf("%w: genre must be a positive number", model.ErrInvalidInput))
+			return
+		}
+
+		filter.GenreID = &value
+	}
+
+	if raw := query.Get("actor"); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil || value < 1 {
+			WriteError(w, fmt.Errorf("%w: actor must be a positive number", model.ErrInvalidInput))
+			return
+		}
+
+		filter.ActorID = &value
+	}
+
+	if raw := query.Get("year"); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil || value < 1900 {
+			WriteError(w, fmt.Errorf("%w: invalid release year", model.ErrInvalidInput))
+			return
+		}
+
+		filter.Year = &value
+	}
+
+	if raw := query.Get("page"); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil || value < 1 {
+			WriteError(w, fmt.Errorf("%w: page must be a positive number", model.ErrInvalidInput))
+			return
+		}
+
+		filter.Page = value
+	}
+
+	if raw := query.Get("pageSize"); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil || value < 1 {
+			WriteError(w, fmt.Errorf("%w: pageSize must be a positive number", model.ErrInvalidInput))
+			return
+		}
+
+		filter.PageSize = value
+	}
+
+	movies, err := h.movieService.GetList(r.Context(), filter)
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	WriteJSON(w, http.StatusOK, movies)
+}

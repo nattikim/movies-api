@@ -9,3 +9,10 @@ type AddGenresToMovieRequest struct {
 type AddActorsToMovieRequest struct {
 	ActorIDs []int `json:"actorIds"`
 }
+type MovieFilter struct {
+	GenreID  *int
+	ActorID  *int
+	Year     *int
+	Page     int
+	PageSize int
+}
