@@ -13,11 +13,8 @@ func router(h *handler.Handler) http.Handler {
 
 	mux.HandleFunc("POST /api/movies", h.Movie.Create)
 	mux.HandleFunc("GET /api/movies", h.Movie.GetAll)
-<<<<<<< HEAD
 	mux.HandleFunc("GET /api/movies/paginated/", h.Movie.GetAllWithPage)
-=======
-	mux.HandleFunc("GET /api/movies/page", h.Movie.GetAllWithPage)
->>>>>>> 4c67dbf (added pagination to router handler and repo)
+
 	mux.HandleFunc("GET /api/movies/{id}", h.Movie.GetByID)
 	mux.HandleFunc("PATCH /api/movies/{id}", h.Movie.Update)
 	mux.HandleFunc("DELETE /api/movies/{id}", h.Movie.Delete)
