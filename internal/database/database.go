@@ -36,7 +36,11 @@ func OpenAndMigrate(path string) (*sql.DB, error) {
 		db.Close()
 		return nil, fmt.Errorf("migrate database: %w", err)
 	}
-	// RepoInsertTest(db)
+
+	if err := InsertSampleData(db); err != nil {
+		log.Printf("Warning: sample data insert: %v", err)
+	}
+
 	return db, nil
 }
 func migrate(db *sql.DB) error {
