@@ -1,0 +1,787 @@
+{
+  "info": {
+    "_postman_id": "d42ccaee-452f-440f-a4d6-897e9bd6670d",
+    "name": "Movie Database API",
+    "description": "Postman collection for the Movies API project.  \nAuthors: Natalia Kim and Fatih Karaca.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53739974",
+    "_collection_link": "https://go.postman.co/collection/53739974-d42ccaee-452f-440f-a4d6-897e9bd6670d?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check (GET /health)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "### Endpoint: `GET /health`\n\nChecks if the API server and database connection are healthy and operational.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n\n``` json\n{\n  \"status\": \"ok\"\n}\n\n ```"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Genres",
+      "item": [
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sci-Fi\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/genres",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres"]
+            },
+            "description": "### Endpoint: `POST /api/genres`\n\nCreates a new genre entity. Name must be non-empty and is case-insensitively unique.\n\n**Expected Status**: `201 Created`\n\n**Expected Response Body example**:\n\n``` json\n{\n  \"id\": 7,\n  \"name\": \"Anime\"\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres"]
+            },
+            "description": "### Endpoint: `GET /api/genres`\n\nRetrieves all genres in the database ordered by `id ASC`.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body example**:\n\n``` json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Sci-Fi\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Action\"\n  }\n]\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Get By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres", "1"]
+            },
+            "description": "### Endpoint: `GET /api/genres/{id}`\n\nRetrieves a specific genre by its integer ID.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body example**:\n\n``` json\n{\n  \"id\": 1,\n  \"name\": \"Sci-Fi\"\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Science Fiction\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres", "1"]
+            },
+            "description": "### Endpoint: `PATCH /api/genres/{id}`\n\nPartially updates a genre's name. ID is immutable.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body example**:\n\n``` json\n{\n  \"id\": 1,\n  \"name\": \"Science Fiction\"\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres", "1"]
+            },
+            "description": "### Endpoint: `DELETE /api/genres/{id}`\n\nAttempts default deletion of a genre.\n- If genre is **not assigned to movies**, deletes genre and returns `204 No Content`.\n- If genre is **in use by movies**, returns `409 Conflict` (or `400 Bad Request`) preventing accidental cascade without `?force=true`.\n\n**Expected Status**:\n- `204 No Content` (if unused)\n- `409 Conflict` (if in use)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete with Force",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/1?force=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres", "1"],
+              "query": [
+                {
+                  "key": "force",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "### Endpoint: `DELETE /api/genres/{id}?force=true`\n\nForcefully deletes a genre and cleans up its relational associations in `movie_genres` inside a database transaction.\n\n**Expected Status**: `204 No Content`\n\n**Response Body**: Empty"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Actors",
+      "item": [
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tom Hanks\",\n  \"birthDate\": \"1956-07-09\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors"]
+            },
+            "description": "### Endpoint: `POST /api/actors`\n\nCreates a new actor entity. `birthDate` must be a valid ISO 8601 calendar date (`YYYY-MM-DD`) and cannot be in the future.\n\n**Expected Status**: `201 Created`\n\n**Expected Response Body**:\n\n``` json\n{\n  \"id\": 17,\n  \"name\": \"Tom Holland\",\n  \"birthDate\": \"1996-06-01\"\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors"]
+            },
+            "description": "### Endpoint: `GET /api/actors`\n\nRetrieves all actors in the database.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Tom Hanks\",\n    \"birthDate\": \"1956-07-09\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Keanu Reeves\",\n    \"birthDate\": \"1964-09-02\"\n  }\n]\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Get By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actors/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors", "1"]
+            },
+            "description": "### Endpoint: `GET /api/actors/{id}`\n\nRetrieves a specific actor by their integer ID.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n{\n  \"id\": 1,\n  \"name\": \"Tom Hanks\",\n  \"birthDate\": \"1956-07-09\"\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter By Name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actors?name=tom",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "tom"
+                }
+              ]
+            },
+            "description": "### Endpoint: `GET /api/actors?name={name}`\n\nCase-insensitive matching for actor names (e.g. `?name=tom` or `?name=TOM` matches `Tom Hanks`).\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n\n``` json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Tom Hanks\",\n    \"birthDate\": \"1956-07-09\"\n  }\n]\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Thomas Jeffrey Hanks\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actors/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors", "1"]
+            },
+            "description": "### Endpoint: `PATCH /api/actors/{id}`\n\nPartially updates an actor's details (`name`, `birthDate`). ID is immutable.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n{\n  \"id\": 1,\n  \"name\": \"Thomas Jeffrey Hanks\",\n  \"birthDate\": \"1956-07-09\"\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actors/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors", "1"]
+            },
+            "description": "### Endpoint: `DELETE /api/actors/{id}`\n\nAttempts default deletion of an actor.\n- If actor is **not linked to movies**, deletes actor and returns `204 No Content`.\n- If actor is **cast in movies**, returns `409 Conflict` preventing accidental deletion without `?force=true`.\n\n**Expected Status**:\n- `204 No Content` (if unused)\n- `409 Conflict` (if in use)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete with Force",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actors/1?force=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors", "1"],
+              "query": [
+                {
+                  "key": "force",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "### Endpoint: `DELETE /api/actors/{id}?force=true`\n\nForcefully deletes an actor and cascades removal from associated movies in `movie_actors`.\n\n**Expected Status**: `204 No Content`\n\n**Response Body**: Empty"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Movies",
+      "item": [
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Inception\",\n  \"releaseYear\": 2010,\n  \"duration\": 148\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"]
+            },
+            "description": "### Endpoint: `POST /api/movies`\n\nCreates a new movie with basic properties (`title`, `releaseYear`, `duration`).\n\n**Expected Status**: `201 Created`\n\n**Expected Response Body**:\n\n``` json\n{\n  \"id\": 21,\n  \"title\": \"The Odyssey\",\n  \"releaseYear\": 2026,\n  \"duration\": 172\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Create With Genres & Actors",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Devil Wears Prada\",\n  \"releaseYear\": 2006,\n  \"duration\": 109,\n  \"genres\": [2, 3],\n  \"actors\": [1, 3]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"]
+            },
+            "description": "### Endpoint: `POST /api/movies`\n\nCreates a movie and links its associated genres and actors in a single POST request.\n\n**Expected Status**: `201 Created`\n\n**Expected Response Body example**:\n\n``` json\n{\n  \"id\": 3,\n  \"title\": \"The Devil Wears Prada\",\n  \"releaseYear\": 2006,\n  \"duration\": 109\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Genres",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"genreIds\": [1, 2]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/1/genres",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "1", "genres"]
+            },
+            "description": "### Endpoint: `POST /api/movies/{id}/genres`\n\nLinks one or more genres to an existing movie.\n\n**Expected Status**: `204 No Content`\n\n**Response Body**: Empty"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Actors",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actorIds\": [1, 2]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/1/actors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "1", "actors"]
+            },
+            "description": "### Endpoint: `POST /api/movies/{id}/actors`\n\nLinks one or more actors to an existing movie.\n\n**Expected Status**: `204 No Content`\n\n**Response Body**: Empty"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"]
+            },
+            "description": "### Endpoint: `GET /api/movies`\n\nRetrieves all movies in the database.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n[\n  {\n    \"id\": 1,\n    \"title\": \"Inception\",\n    \"releaseYear\": 2010,\n    \"duration\": 148\n  }\n]\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Get By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "1"]
+            },
+            "description": "### Endpoint: `GET /api/movies/{id}`\n\nRetrieves details for a specific movie by ID.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n{\n  \"id\": 1,\n  \"title\": \"Inception\",\n  \"releaseYear\": 2010,\n  \"duration\": 148\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Inception (Extended)\",\n  \"duration\": 152\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "1"]
+            },
+            "description": "### Endpoint: `PATCH /api/movies/{id}`\n\nPartially updates a movie's attributes (`title`, `releaseYear`, `duration`, `actors`, `genres`).\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n{\n  \"id\": 1,\n  \"title\": \"Inception (Extended)\",\n  \"releaseYear\": 2010,\n  \"duration\": 152\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "1"]
+            },
+            "description": "### Endpoint: `DELETE /api/movies/{id}`\n\nDeletes a movie and cleans up its relational join tables (`movie_genres`, `movie_actors`).\n\n**Expected Status**: `204 No Content`\n\n**Response Body**: Empty"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Filtering & Search",
+      "item": [
+        {
+          "name": "Filter Movies By Genre",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies?genre=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"],
+              "query": [
+                {
+                  "key": "genre",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "### Endpoint: `GET /api/movies?genre={genreId}`\n\nRetrieves all movies associated with the specified genre ID.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body example**:\n\n``` json\n[\n  {\n    \"id\": 1,\n    \"title\": \"Inception\",\n    \"releaseYear\": 2010,\n    \"duration\": 148\n  },\n  {\n    \"id\": 2,\n    \"title\": \"The Matrix\",\n    \"releaseYear\": 1999,\n    \"duration\": 136\n  }\n]\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Movies By Year",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies?year=1999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "1999"
+                }
+              ]
+            },
+            "description": "### Endpoint: `GET /api/movies?year={releaseYear}`\n\nRetrieves all movies released in the specified calendar year.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n[\n  {\n    \"id\": 2,\n    \"title\": \"The Matrix\",\n    \"releaseYear\": 1999,\n    \"duration\": 136\n  }\n]\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Movies By Actor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies?actor=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"],
+              "query": [
+                {
+                  "key": "actor",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "### Endpoint: `GET /api/movies?actor={actorId}`\n\nRetrieves all movies starring the actor with the given ID.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body example**:\n\n``` json\n[\n  {\n    \"id\": 4,\n    \"title\": \"Forrest Gump\",\n    \"releaseYear\": 1994,\n    \"duration\": 142\n  }\n]\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter All Actors By Movie",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/1/actors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "1", "actors"]
+            },
+            "description": "### Endpoint: `GET /api/movies/{movieId}/actors`\n\nRetrieves all actors starring in the given movie.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n[\n  {\n    \"id\": 2,\n    \"name\": \"Leonardo DiCaprio\",\n    \"birthDate\": \"1974-11-11\"\n  },\n  {\n    \"id\": 7,\n    \"name\": \"Cillian Murphy\",\n    \"birthDate\": \"1976-05-25\"\n  }\n]\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Search By Title",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/search?title=matrix",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "search"],
+              "query": [
+                {
+                  "key": "title",
+                  "value": "matrix"
+                }
+              ]
+            },
+            "description": "### Endpoint: `GET /api/movies/search?title={title}`\n\nCase-insensitive partial match search on movie titles.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n\n``` json\n[\n  {\n    \"id\": 2,\n    \"title\": \"The Matrix\",\n    \"releaseYear\": 1999,\n    \"duration\": 136\n  }\n]\n\n ```"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pagination",
+      "item": [
+        {
+          "name": "Page 0 Size 10",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "### Endpoint: `GET /api/movies?page=0&size=10`\n\nRetrieves the first page with a page size of 10 items.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**: Array of 10 movie objects."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "item": [
+        {
+          "name": "400 - Empty Movie Title",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"   \",\n  \"releaseYear\": 2020,\n  \"duration\": 120\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"]
+            },
+            "description": "### Error Case: Empty Title\n\nAttempting to create a movie with whitespace or missing title must fail.\n\n**Expected Status**: `400 Bad Request`\n\n**Expected Response Body**:\n```json\n{\n  \"error\": \"invalid input: title name cannot be empty\"\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "400 - Invalid BirthDate Format",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Invalid Date Actor\",\n  \"birthDate\": \"1990-13-32\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors"]
+            },
+            "description": "### Error Case: Invalid Date Format\n\nBirthDate must be in ISO 8601 format:`YYYY-MM-DD`.\n\n**Expected Status**: `400 Bad Request`\n\n**Expected Response Body**:\n\n``` json\n{\n  \"error\": \"invalid input '1990-13-32': birth date must be in ISO 8601 format (YYYY-MM-DD)\"\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "400 - Future BirthDate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Future Actor\",\n  \"birthDate\": \"2099-01-01\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors"]
+            },
+            "description": "### Error Case: Future Date\n\nBirthDate cannot be in the future.\n\n**Expected Status**: `400 Bad Request`\n\n**Expected Response Body**:\n```json\n{\n  \"error\": \"invalid input '2099-01-01': birth date cannot be in the future\"\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "400 - Unknown Field",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sci-Fi\",\n  \"extraUnrecognizedField\": \"invalid\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/genres",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres"]
+            },
+            "description": "### Error Case: Unknown JSON Fields\n\nPayloads with unrecognized fields are rejected with `400 Bad Request`.\n\n**Expected Status**: `400 Bad Request`\n\n**Expected Response Body**:\n\n``` json\n{\n  \"error\": \"invalid input: request body: json: unknown field \\\"extraField\\\"\"\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "400 - Update ID",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9999,\n  \"name\": \"Attempt Change ID\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres", "1"]
+            },
+            "description": "### Error Case: Modify Immutable ID\n\nAttempting to provide an `id` in PATCH body triggers unknown field rejection.\n\n**Expected Status**: `400 Bad Request`\n\n**Expected Response Body**:\n\n``` json\n{\n  \"error\": \"invalid input: request body: json: unknown field \\\"id\\\"\"\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "400 - Negative Page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies?page=-1&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "-1"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "### Error Case: Non-positive Pagination Parameter\n\n**Expected Status**: `400 Bad Request`\n\n**Expected Response Body**:\n```json\n{\n  \"error\": \"invalid input: page must be a positive number\"\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "404 - Movie Not Found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "99999"]
+            },
+            "description": "### Error Case: Non-existent Resource\n\n**Expected Status**: `404 Not Found`\n\n**Expected Response Body**:\n```json\n{\n  \"error\": \"resource not found: movie with id 99999\"\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "404 - Genre Not Found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres", "99999"]
+            },
+            "description": "### Error Case: Non-existent Genre\n\n**Expected Status**: `404 Not Found`\n\n**Expected Response Body**:\n```json\n{\n  \"error\": \"resource not found: genre not found with id 99999\"\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "404 - Actor Not Found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actors/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors", "99999"]
+            },
+            "description": "### Error Case: Non-existent Actor\n\n**Expected Status**: `404 Not Found`\n\n**Expected Response Body**:\n```json\n{\n  \"error\": \"resource not found: actor with id 99999\"\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "409 - Conflict on Delete Genre",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "genres", "1"]
+            },
+            "description": "### Error Case: Relational Conflict on Delete\n\nDeleting a genre assigned to movies without `?force=true` returns a conflict error.\n\n**Expected Status**: `409 Conflict` (or `400 Bad Request`)\n\n**Expected Response Body**:\n```json\n{\n  \"error\": \"resource conflict: genre is in use, use ?force=true to delete\"\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "409 - Conflict on Delete Actor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actors/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actors", "1"]
+            },
+            "description": "### Error Case: Relational Conflict on Delete\n\nDeleting an actor cast in movies without `?force=true` returns a conflict error.\n\n**Expected Status**: `409 Conflict` (or `400 Bad Request`)\n\n**Expected Response Body**:\n\n``` json\n{\n  \"error\": \"resource conflict: actor is in use, use ?force=true to delete\"\n}\n\n ```"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}
