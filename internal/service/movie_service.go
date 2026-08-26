@@ -55,6 +55,7 @@ func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
 	}
 	return response, nil
 }
+
 func (s *MovieService) Delete(ctx context.Context, id int) error {
 
 	return s.movieRepo.Delete(ctx, id)
@@ -152,7 +153,7 @@ func (s *MovieService) AddActors(ctx context.Context, movieID int, actorIDs []in
 
 	// Check movie exists
 	if _, err := s.movieRepo.GetByID(ctx, movieID); err != nil {
-		return fmt.Errorf("movie with %w id is not exist ", model.ErrInvalidInput)
+		return fmt.Errorf("%w: movie with id %d does not exist", err, movieID)
 	}
 
 	// Check every actor exists
@@ -167,4 +168,19 @@ func (s *MovieService) AddActors(ctx context.Context, movieID int, actorIDs []in
 	}
 
 	return s.movieRepo.AddActorsToMovie(ctx, movieID, actorIDs)
+}
+func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([]model.Movie, error) {
+	if filter.GenreID != nil {
+		if _, err := s.genreService.GetByID(ctx, *filter.GenreID); err != nil {
+			return nil, err
+		}
+	}
+
+	if filter.ActorID != nil {
+		if _, err := s.actorService.GetByID(ctx, *filter.ActorID); err != nil {
+			return nil, err
+		}
+	}
+
+	return s.movieRepo.GetList(ctx, filter)
 }

@@ -113,6 +113,7 @@ func (r *MovieRepository) GetAll(ctx context.Context) ([]model.Movie, error) {
 
 	return movies, nil
 }
+
 func (r *MovieRepository) Update(ctx context.Context, id int, movie model.CreateMovie) error {
 	result, err := r.db.ExecContext(ctx, `
 		UPDATE movies
@@ -230,4 +231,83 @@ func (r *MovieRepository) AddGenresToMovie(ctx context.Context, movieID int, gen
 		}
 	}
 	return tx.Commit()
+}
+func (r *MovieRepository) GetList(ctx context.Context, filter model.MovieFilter) ([]model.Movie, error) {
+	query := `
+		SELECT DISTINCT
+			m.id,
+			m.title,
+			m.release_year,
+			m.duration
+		FROM movies m
+	`
+
+	args := make([]any, 0)
+
+	if filter.GenreID != nil {
+		query += `
+			JOIN movie_genres mg ON mg.movie_id = m.id
+		`
+	}
+
+	if filter.ActorID != nil {
+		query += `
+			JOIN movie_actors ma ON ma.movie_id = m.id
+		`
+	}
+
+	query += ` WHERE 1 = 1 `
+
+	if filter.GenreID != nil {
+		query += ` AND mg.genre_id = ?`
+		args = append(args, *filter.GenreID)
+	}
+
+	if filter.Year != nil {
+		query += ` AND m.release_year = ?`
+		args = append(args, *filter.Year)
+	}
+
+	if filter.ActorID != nil {
+		query += ` AND ma.actor_id = ?`
+		args = append(args, *filter.ActorID)
+	}
+
+	query += ` ORDER BY m.id`
+
+	if filter.Page >= 0 && filter.PageSize > 0 {
+		offset := filter.Page * filter.PageSize
+
+		query += ` LIMIT ? OFFSET ?`
+		args = append(args, filter.PageSize, offset)
+	}
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query movie list: %w", err)
+	}
+	defer rows.Close()
+
+	movies := make([]model.Movie, 0)
+
+	for rows.Next() {
+		var movie model.Movie
+
+		if err := rows.Scan(
+			&movie.ID,
+			&movie.Title,
+			&movie.ReleaseYear,
+			&movie.Duration,
+		); err != nil {
+			return nil, fmt.Errorf("scan movie: %w", err)
+		}
+
+		movies = append(movies, movie)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate movies: %w", err)
+	}
+
+	return movies, nil
 }
