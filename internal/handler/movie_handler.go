@@ -162,6 +162,22 @@ func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (h *MovieHandler) GetActors(w http.ResponseWriter, r *http.Request) {
+	idRaw := strings.TrimSpace(r.PathValue("id"))
+	movieID, err := strconv.Atoi(idRaw)
+	if err != nil || movieID < 1 {
+		WriteError(w, fmt.Errorf("%w: movie id must be a positive number", model.ErrInvalidInput))
+		return
+	}
+	actors, err := h.movieService.GetActors(r.Context(), movieID)
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	WriteJSON(w, http.StatusOK, actors)
+}
 func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
