@@ -59,7 +59,20 @@ func (h *ActorHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *ActorHandler) GetAll(w http.ResponseWriter, r *http.Request) {
-	actors, err := h.actorService.GetAll(r.Context())
+	query := r.URL.Query()
+
+	allowed := map[string]bool{
+		"name": true,
+	}
+	for key := range query {
+		if !allowed[key] {
+			WriteError(w, fmt.Errorf("%w: unknown query parameter %q", model.ErrInvalidInput, key))
+			return
+		}
+	}
+
+	nameFilter := query.Get("name")
+	actors, err := h.actorService.GetAll(r.Context(), nameFilter)
 	if err != nil {
 		WriteError(w, err)
 		return

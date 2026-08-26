@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
+
 	"movies-api/internal/model"
 )
 
@@ -68,15 +70,21 @@ func (r *ActorRepository) GetByID(ctx context.Context, id int) (*model.Actor, er
 	return &actor, nil
 }
 
-// GetAll returns all actors in ascending order by ID.
-func (r *ActorRepository) GetAll(ctx context.Context) ([]model.Actor, error) {
+// GetAll returns all actors in ascending order by ID, optionally filtered by name (case-insensitive partial match).
+func (r *ActorRepository) GetAll(ctx context.Context, nameFilter string) ([]model.Actor, error) {
 	query := `
 		SELECT id, name, birth_date
 		FROM actors
-		ORDER BY id ASC
 	`
+	var args []any
+	nameFilter = strings.TrimSpace(nameFilter)
+	if nameFilter != "" {
+		query += " WHERE LOWER(name) LIKE '%' || LOWER(?) || '%'"
+		args = append(args, nameFilter)
+	}
+	query += " ORDER BY id ASC"
 
-	rows, err := r.db.QueryContext(ctx, query)
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("query all actors: %w", err)
 	}
