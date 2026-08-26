@@ -311,3 +311,41 @@ func (r *MovieRepository) GetList(ctx context.Context, filter model.MovieFilter)
 
 	return movies, nil
 }
+
+func (r *MovieRepository) GetActorsByMovieID(ctx context.Context, movieID int) ([]model.Actor, error) {
+	query := `
+		SELECT a.id, a.name, a.birth_date
+		FROM actors a
+		JOIN movie_actors ma ON ma.actor_id = a.id
+		WHERE ma.movie_id = ?
+		ORDER BY a.id
+	`
+
+	rows, err := r.db.QueryContext(ctx, query, movieID)
+	if err != nil {
+		return nil, fmt.Errorf("query movie actors: %w", err)
+	}
+	defer rows.Close()
+
+	actors := make([]model.Actor, 0)
+
+	for rows.Next() {
+		var actor model.Actor
+
+		if err := rows.Scan(
+			&actor.ID,
+			&actor.Name,
+			&actor.BirthDate,
+		); err != nil {
+			return nil, fmt.Errorf("scan actor: %w", err)
+		}
+
+		actors = append(actors, actor)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate actors: %w", err)
+	}
+
+	return actors, nil
+}
