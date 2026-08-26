@@ -105,10 +105,7 @@ func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovie
 
 	if req.ReleaseYear != nil {
 		if *req.ReleaseYear < 1900 {
-			return nil, fmt.Errorf(
-				"%w: release year cannot be earlier than 1900",
-				model.ErrInvalidInput,
-			)
+			return nil, fmt.Errorf("%w: release year cannot be earlier than 1900", model.ErrInvalidInput)
 		}
 
 		movie.ReleaseYear = *req.ReleaseYear
@@ -116,10 +113,7 @@ func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovie
 
 	if req.Duration != nil {
 		if *req.Duration < 1 {
-			return nil, fmt.Errorf(
-				"%w: duration cannot be smaller than 1",
-				model.ErrInvalidInput,
-			)
+			return nil, fmt.Errorf("%w: duration cannot be smaller than 1", model.ErrInvalidInput)
 		}
 
 		movie.Duration = *req.Duration
