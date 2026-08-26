@@ -153,7 +153,7 @@ func (s *MovieService) AddActors(ctx context.Context, movieID int, actorIDs []in
 
 	// Check movie exists
 	if _, err := s.movieRepo.GetByID(ctx, movieID); err != nil {
-		return fmt.Errorf("movie with %w id is not exist ", model.ErrInvalidInput)
+		return fmt.Errorf("%w: movie with id %d does not exist", err, movieID)
 	}
 
 	// Check every actor exists
