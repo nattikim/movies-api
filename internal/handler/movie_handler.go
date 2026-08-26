@@ -261,7 +261,7 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	filter := model.MovieFilter{
-		Page:     1,
+		Page:     0,
 		PageSize: 10,
 	}
 
