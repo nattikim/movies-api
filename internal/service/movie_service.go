@@ -56,16 +56,6 @@ func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
 	return response, nil
 }
 
-func (s *MovieService) GetAllWithPage(ctx context.Context, page int, pageSize int) ([]model.Movie, error) {
-	offset := (page - 1) * pageSize
-	// page 2 pageSize 10 offset is 9*1 = 9
-	return s.movieRepo.GetAllWithPage(
-		ctx,
-		pageSize,
-		offset,
-	)
-}
-
 func (s *MovieService) Delete(ctx context.Context, id int) error {
 
 	return s.movieRepo.Delete(ctx, id)

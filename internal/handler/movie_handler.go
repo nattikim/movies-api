@@ -67,55 +67,6 @@ func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// GetAllWithPage usage GET /api/movies/pagination/?page={page}&pageSize={pageSize}
-func (h *MovieHandler) GetAllWithPage(w http.ResponseWriter, r *http.Request) {
-	// this is to avoid /api/movies/pagination/?page={page}&pageSize={pageSize}&somethingElse={somethingElse}
-	allowed := map[string]bool{
-		"page":     true,
-		"pageSize": true,
-	}
-
-	for key := range r.URL.Query() {
-		if !allowed[key] {
-			WriteError(w, fmt.Errorf("%w: unknown query parameter %q", model.ErrInvalidInput, key))
-			return
-		}
-	}
-	// Default values
-	page := 1
-	pageSize := 10
-
-	if raw := r.URL.Query().Get("page"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 1 {
-			WriteError(w, fmt.Errorf("%w: page must be a positive number", model.ErrInvalidInput))
-			return
-		}
-		page = value
-	}
-
-	if raw := r.URL.Query().Get("pageSize"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 1 {
-			WriteError(w, fmt.Errorf("%w: pageSize must be a positive number", model.ErrInvalidInput))
-			return
-		}
-
-		pageSize = value
-	}
-
-	movies, err := h.movieService.GetAllWithPage(
-		r.Context(),
-		page,
-		pageSize,
-	)
-	if err != nil {
-		WriteError(w, err)
-		return
-	}
-
-	WriteJSON(w, http.StatusOK, movies)
-}
 func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	if idRaw == "" {

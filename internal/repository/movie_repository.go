@@ -114,47 +114,6 @@ func (r *MovieRepository) GetAll(ctx context.Context) ([]model.Movie, error) {
 	return movies, nil
 }
 
-func (r *MovieRepository) GetAllWithPage(ctx context.Context, limit int, offset int) ([]model.Movie, error) {
-	query := `
-		SELECT id, title, release_year, duration
-		FROM movies
-		ORDER BY id
-		LIMIT ? OFFSET ?
-	`
-	/*
-	 page 1, size 10 → LIMIT 10 OFFSET 0
-	 page 2, size 10 → LIMIT 10 OFFSET 10
-	 page 3, size 10 → LIMIT 10 OFFSET 20
-	*/
-	rows, err := r.db.QueryContext(ctx, query, limit, offset)
-	if err != nil {
-		return nil, fmt.Errorf("query movies with pagination: %w", err)
-	}
-	defer rows.Close()
-
-	movies := make([]model.Movie, 0)
-
-	for rows.Next() {
-		var movie model.Movie
-
-		if err := rows.Scan(
-			&movie.ID,
-			&movie.Title,
-			&movie.ReleaseYear,
-			&movie.Duration,
-		); err != nil {
-			return nil, err
-		}
-
-		movies = append(movies, movie)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return movies, nil
-}
 func (r *MovieRepository) Update(ctx context.Context, id int, movie model.CreateMovie) error {
 	result, err := r.db.ExecContext(ctx, `
 		UPDATE movies
