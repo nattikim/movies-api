@@ -13,6 +13,7 @@ func router(h *handler.Handler) http.Handler {
 
 	mux.HandleFunc("POST /api/movies", h.Movie.Create)
 	mux.HandleFunc("GET /api/movies", h.Movie.GetList)
+	mux.HandleFunc("GET /api/movies/search", h.Movie.Search)
 	mux.HandleFunc("GET /api/movies/{id}", h.Movie.GetByID)
 	mux.HandleFunc("PATCH /api/movies/{id}", h.Movie.Update)
 	mux.HandleFunc("DELETE /api/movies/{id}", h.Movie.Delete)
