@@ -23,37 +23,49 @@ func NewMovieService(movieRepo *repository.MovieRepository, genreService *GenreS
 }
 
 func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*model.Movie, error) {
-	title := strings.TrimSpace(req.Title)
+	if req.Title == nil {
+		return nil, fmt.Errorf("%w: title is required", model.ErrInvalidInput)
+	}
+
+	if req.ReleaseYear == nil {
+		return nil, fmt.Errorf("%w: releaseYear is required", model.ErrInvalidInput)
+	}
+
+	if req.Duration == nil {
+		return nil, fmt.Errorf("%w: duration is required", model.ErrInvalidInput)
+	}
+
+	title := strings.TrimSpace(*req.Title)
 	if title == "" {
-		return nil, fmt.Errorf("%w: title name cannot be empty", model.ErrInvalidInput)
+		return nil, fmt.Errorf("%w: title cannot be empty", model.ErrInvalidInput)
 	}
-	req.Title = title
-	releaseYear := req.ReleaseYear
+
+	releaseYear := *req.ReleaseYear
 	if releaseYear < 1900 {
-		return nil, fmt.Errorf("%w: release year  cannot be earlier than 1900", model.ErrInvalidInput)
+		return nil, fmt.Errorf("%w: invalid release year", model.ErrInvalidInput)
 	}
-	duration := req.Duration
+
+	duration := *req.Duration
 	if duration < 1 {
-		return nil, fmt.Errorf("%w: duration  cannot be smaller than 1", model.ErrInvalidInput)
+		return nil, fmt.Errorf("%w: invalid duration", model.ErrInvalidInput)
 	}
-	id, err := s.movieRepo.Create(ctx, req)
+
+	movie := model.Movie{
+		Title:       title,
+		ReleaseYear: releaseYear,
+		Duration:    duration,
+	}
+
+	id, err := s.movieRepo.Create(ctx, movie)
 	if err != nil {
 		return nil, err
 	}
-
 	return &model.Movie{
 		ID:          id,
 		Title:       title,
 		ReleaseYear: releaseYear,
 		Duration:    duration,
 	}, nil
-}
-func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
-	response, err := s.movieRepo.GetAll(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return response, nil
 }
 
 func (s *MovieService) Delete(ctx context.Context, id int) error {
@@ -80,7 +92,7 @@ func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovie
 	}
 
 	if req.Title == nil && req.Duration == nil && req.ReleaseYear == nil {
-		return nil, model.ErrInvalidInput
+		return nil, fmt.Errorf("%w: at least one field is required", model.ErrInvalidInput)
 	}
 	if req.Title != nil {
 		title := strings.TrimSpace(*req.Title)
@@ -113,7 +125,7 @@ func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovie
 		movie.Duration = *req.Duration
 	}
 
-	err = s.movieRepo.Update(ctx, id, model.CreateMovie{
+	err = s.movieRepo.Update(ctx, id, model.Movie{
 		Title:       movie.Title,
 		ReleaseYear: movie.ReleaseYear,
 		Duration:    movie.Duration,

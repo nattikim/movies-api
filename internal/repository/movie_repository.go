@@ -22,7 +22,7 @@ func NewMovieRepository(db *sql.DB) *MovieRepository {
 }
 
 // CreateMovie creates movie and saves db validated movie request
-func (r *MovieRepository) Create(ctx context.Context, movie model.CreateMovie) (int, error) {
+func (r *MovieRepository) Create(ctx context.Context, movie model.Movie) (int, error) {
 	query := `
         INSERT INTO movies (title, release_year, duration)
         VALUES (?, ?, ?)
@@ -75,46 +75,7 @@ func (r *MovieRepository) GetByID(ctx context.Context, id int) (model.Movie, err
 	return movie, nil
 }
 
-// GetAllMovies brings all movie entities from db
-// todo: pagination will be added
-func (r *MovieRepository) GetAll(ctx context.Context) ([]model.Movie, error) {
-	query := `
-		SELECT id, title, release_year, duration
-		FROM movies
-	`
-
-	rows, err := r.db.QueryContext(ctx, query)
-	if err != nil {
-		return nil, fmt.Errorf("query movies: %w", err)
-	}
-	defer rows.Close()
-
-	movies := make([]model.Movie, 0)
-
-	for rows.Next() {
-		var movie model.Movie
-
-		err := rows.Scan(
-			&movie.ID,
-			&movie.Title,
-			&movie.ReleaseYear,
-			&movie.Duration,
-		)
-		if err != nil {
-			return nil, fmt.Errorf("scan movie: %w", err)
-		}
-
-		movies = append(movies, movie)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate movies: %w", err)
-	}
-
-	return movies, nil
-}
-
-func (r *MovieRepository) Update(ctx context.Context, id int, movie model.CreateMovie) error {
+func (r *MovieRepository) Update(ctx context.Context, id int, movie model.Movie) error {
 	result, err := r.db.ExecContext(ctx, `
 		UPDATE movies
 		SET title = ?, release_year = ?, duration = ?

@@ -35,15 +35,7 @@ func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusCreated, movie)
 }
-func (h *MovieHandler) GetAll(w http.ResponseWriter, r *http.Request) {
-	movies, err := h.movieService.GetAll(r.Context())
-	if err != nil {
-		WriteError(w, err)
-		return
-	}
 
-	WriteJSON(w, http.StatusOK, movies)
-}
 func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	if idRaw == "" {
