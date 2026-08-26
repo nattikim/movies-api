@@ -242,59 +242,71 @@ func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
+	allowedQueries := map[string]bool{
+		"genreId":     true,
+		"actorId":     true,
+		"releaseYear": true,
+		"page":        true,
+		"size":        true,
+	}
+
+	for key := range query {
+		if !allowedQueries[key] {
+			WriteError(w, fmt.Errorf(
+				"%w: unknown query parameter %q",
+				model.ErrInvalidInput,
+				key,
+			))
+			return
+		}
+	}
 	filter := model.MovieFilter{
 		Page:     1,
 		PageSize: 10,
 	}
 
-	if raw := query.Get("genre"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 1 {
-			WriteError(w, fmt.Errorf("%w: genre must be a positive number", model.ErrInvalidInput))
-			return
-		}
+	genreID, err := getPositiveIntQuery(query, "genreId")
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+	filter.GenreID = genreID
 
-		filter.GenreID = &value
+	actorID, err := getPositiveIntQuery(query, "actorId")
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+	filter.ActorID = actorID
+
+	year, err := getPositiveIntQuery(query, "releaseYear")
+	if err != nil {
+		WriteError(w, err)
+		return
 	}
 
-	if raw := query.Get("actor"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 1 {
-			WriteError(w, fmt.Errorf("%w: actor must be a positive number", model.ErrInvalidInput))
-			return
-		}
+	if year != nil && *year < 1900 {
+		WriteError(w, fmt.Errorf("%w: year cannot be earlier than 1900", model.ErrInvalidInput))
+		return
+	}
+	filter.Year = year
 
-		filter.ActorID = &value
+	page, err := getNonNegativeIntQuery(query, "page")
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+	if page != nil {
+		filter.Page = *page
 	}
 
-	if raw := query.Get("year"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 1900 {
-			WriteError(w, fmt.Errorf("%w: invalid release year", model.ErrInvalidInput))
-			return
-		}
-
-		filter.Year = &value
+	pageSize, err := getPositiveIntQuery(query, "pageSize")
+	if err != nil {
+		WriteError(w, err)
+		return
 	}
-
-	if raw := query.Get("page"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 1 {
-			WriteError(w, fmt.Errorf("%w: page must be a positive number", model.ErrInvalidInput))
-			return
-		}
-
-		filter.Page = value
-	}
-
-	if raw := query.Get("pageSize"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 1 {
-			WriteError(w, fmt.Errorf("%w: pageSize must be a positive number", model.ErrInvalidInput))
-			return
-		}
-
-		filter.PageSize = value
+	if pageSize != nil {
+		filter.PageSize = *pageSize
 	}
 
 	movies, err := h.movieService.GetList(r.Context(), filter)
@@ -304,4 +316,38 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 	}
 
 	WriteJSON(w, http.StatusOK, movies)
+}
+func getPositiveIntQuery(query map[string][]string, key string) (*int, error) {
+	values, exists := query[key]
+	if !exists {
+		return nil, nil
+	}
+
+	if len(values) == 0 || strings.TrimSpace(values[0]) == "" {
+		return nil, fmt.Errorf("%w: %s cannot be empty", model.ErrInvalidInput, key)
+	}
+
+	value, err := strconv.Atoi(values[0])
+	if err != nil || value < 1 {
+		return nil, fmt.Errorf("%w: %s must be a positive number", model.ErrInvalidInput, key)
+	}
+
+	return &value, nil
+}
+func getNonNegativeIntQuery(query map[string][]string, key string) (*int, error) {
+	values, exists := query[key]
+	if !exists {
+		return nil, nil
+	}
+
+	if len(values) == 0 || strings.TrimSpace(values[0]) == "" {
+		return nil, fmt.Errorf("%w: %s cannot be empty", model.ErrInvalidInput, key)
+	}
+
+	value, err := strconv.Atoi(values[0])
+	if err != nil || value < 0 {
+		return nil, fmt.Errorf("%w: %s must be zero or a positive number", model.ErrInvalidInput, key)
+	}
+
+	return &value, nil
 }

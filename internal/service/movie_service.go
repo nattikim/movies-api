@@ -180,8 +180,17 @@ func (s *MovieService) AddActors(ctx context.Context, movieID int, actorIDs []in
 	return s.movieRepo.AddActorsToMovie(ctx, movieID, actorIDs)
 }
 func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([]model.Movie, error) {
+	if filter.GenreID != nil {
+		if _, err := s.genreService.GetByID(ctx, *filter.GenreID); err != nil {
+			return nil, err
+		}
+	}
 
-	// offset := (filter.Page - 1) * filter.PageSize
+	if filter.ActorID != nil {
+		if _, err := s.actorService.GetByID(ctx, *filter.ActorID); err != nil {
+			return nil, err
+		}
+	}
 
-	return nil, nil
+	return s.movieRepo.GetList(ctx, filter)
 }
