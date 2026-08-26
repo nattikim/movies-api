@@ -77,11 +77,7 @@ func (h *MovieHandler) GetAllWithPage(w http.ResponseWriter, r *http.Request) {
 
 	for key := range r.URL.Query() {
 		if !allowed[key] {
-			WriteError(w, fmt.Errorf(
-				"%w: unknown query parameter %q",
-				model.ErrInvalidInput,
-				key,
-			))
+			WriteError(w, fmt.Errorf("%w: unknown query parameter %q", model.ErrInvalidInput, key))
 			return
 		}
 	}
@@ -92,10 +88,7 @@ func (h *MovieHandler) GetAllWithPage(w http.ResponseWriter, r *http.Request) {
 	if raw := r.URL.Query().Get("page"); raw != "" {
 		value, err := strconv.Atoi(raw)
 		if err != nil || value < 1 {
-			WriteError(w, fmt.Errorf(
-				"%w: page must be a positive number",
-				model.ErrInvalidInput,
-			))
+			WriteError(w, fmt.Errorf("%w: page must be a positive number", model.ErrInvalidInput))
 			return
 		}
 		page = value
@@ -104,10 +97,7 @@ func (h *MovieHandler) GetAllWithPage(w http.ResponseWriter, r *http.Request) {
 	if raw := r.URL.Query().Get("pageSize"); raw != "" {
 		value, err := strconv.Atoi(raw)
 		if err != nil || value < 1 {
-			WriteError(w, fmt.Errorf(
-				"%w: pageSize must be a positive number",
-				model.ErrInvalidInput,
-			))
+			WriteError(w, fmt.Errorf("%w: pageSize must be a positive number", model.ErrInvalidInput))
 			return
 		}
 
@@ -134,10 +124,7 @@ func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	}
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil || id < 1 {
-		WriteError(w, fmt.Errorf(
-			"%w: movie id must be a positive number",
-			model.ErrInvalidInput,
-		))
+		WriteError(w, fmt.Errorf("%w: movie id must be a positive number", model.ErrInvalidInput))
 		return
 	}
 
@@ -160,11 +147,7 @@ func (h *MovieHandler) Update(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&req); err != nil {
-		WriteError(w, fmt.Errorf(
-			"%w: request body: %w",
-			model.ErrInvalidInput,
-			err,
-		))
+		WriteError(w, fmt.Errorf("%w: request body: %w", model.ErrInvalidInput, err))
 		return
 	}
 	movie, err := h.movieService.Update(r.Context(), id, req)
@@ -181,10 +164,7 @@ func (h *MovieHandler) AddGenres(w http.ResponseWriter, r *http.Request) {
 
 	movieID, err := strconv.Atoi(idRaw)
 	if err != nil || movieID < 1 {
-		WriteError(w, fmt.Errorf(
-			"%w: movie id must be a positive number",
-			model.ErrInvalidInput,
-		))
+		WriteError(w, fmt.Errorf("%w: movie id must be a positive number", model.ErrInvalidInput))
 		return
 	}
 
@@ -198,11 +178,7 @@ func (h *MovieHandler) AddGenres(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.movieService.AddGenres(
-		r.Context(),
-		movieID,
-		req.GenreIDs,
-	); err != nil {
+	if err := h.movieService.AddGenres(r.Context(), movieID, req.GenreIDs); err != nil {
 		WriteError(w, err)
 		return
 	}
@@ -228,11 +204,7 @@ func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.movieService.AddActors(
-		r.Context(),
-		movieID,
-		req.ActorIDs,
-	); err != nil {
+	if err := h.movieService.AddActors(r.Context(), movieID, req.ActorIDs); err != nil {
 		WriteError(w, err)
 		return
 	}
@@ -243,20 +215,16 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
 	allowedQueries := map[string]bool{
-		"genreId":     true,
-		"actorId":     true,
-		"releaseYear": true,
-		"page":        true,
-		"size":        true,
+		"genre": true,
+		"actor": true,
+		"year":  true,
+		"page":  true,
+		"size":  true,
 	}
 
 	for key := range query {
 		if !allowedQueries[key] {
-			WriteError(w, fmt.Errorf(
-				"%w: unknown query parameter %q",
-				model.ErrInvalidInput,
-				key,
-			))
+			WriteError(w, fmt.Errorf("%w: unknown query parameter %q", model.ErrInvalidInput, key))
 			return
 		}
 	}
@@ -265,21 +233,21 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 		PageSize: 10,
 	}
 
-	genreID, err := getPositiveIntQuery(query, "genreId")
+	genreID, err := getPositiveIntQuery(query, "genre")
 	if err != nil {
 		WriteError(w, err)
 		return
 	}
 	filter.GenreID = genreID
 
-	actorID, err := getPositiveIntQuery(query, "actorId")
+	actorID, err := getPositiveIntQuery(query, "actor")
 	if err != nil {
 		WriteError(w, err)
 		return
 	}
 	filter.ActorID = actorID
 
-	year, err := getPositiveIntQuery(query, "releaseYear")
+	year, err := getPositiveIntQuery(query, "year")
 	if err != nil {
 		WriteError(w, err)
 		return
@@ -300,7 +268,7 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 		filter.Page = *page
 	}
 
-	pageSize, err := getPositiveIntQuery(query, "pageSize")
+	pageSize, err := getPositiveIntQuery(query, "size")
 	if err != nil {
 		WriteError(w, err)
 		return
