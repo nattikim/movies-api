@@ -102,6 +102,69 @@ func (r *MovieRepository) Update(ctx context.Context, id int, movie model.Movie)
 	return nil
 }
 
+// UpdateMovieGenres deletes movies existing genres and adds provided genres
+func (r *MovieRepository) UpdateMovieGenres(ctx context.Context, movieID int, genreIDs []int) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	_, err = tx.ExecContext(ctx, `
+		DELETE FROM movie_genres
+		WHERE movie_id = ?
+	`, movieID)
+	if err != nil {
+		return err
+	}
+
+	for _, genreID := range genreIDs {
+		_, err := tx.ExecContext(ctx, `
+			INSERT INTO movie_genres (movie_id, genre_id)
+			VALUES (?, ?)
+		`, movieID, genreID)
+		if err != nil {
+			if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+				return fmt.Errorf("%w same genre id's provided in genres ", model.ErrConflict)
+			}
+			return err
+		}
+	}
+
+	return tx.Commit()
+}
+
+// UpdateMovieActors deletes movies existing actors and adds provided actors
+func (r *MovieRepository) UpdateMovieActors(ctx context.Context, movieID int, actorIDs []int) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	_, err = tx.ExecContext(ctx, `
+		DELETE FROM movie_actors
+		WHERE movie_id = ?
+	`, movieID)
+	if err != nil {
+		return err
+	}
+
+	for _, actorID := range actorIDs {
+		_, err := tx.ExecContext(ctx, `
+			INSERT INTO movie_actors (movie_id, actor_id)
+			VALUES (?, ?)
+		`, movieID, actorID)
+		if err != nil {
+			if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+				return fmt.Errorf("%w same actor id's provided in actors ", model.ErrConflict)
+			}
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
 // DeleteMovie deletes existing movie or throws
 func (r *MovieRepository) Delete(ctx context.Context, id int) error {
 	// transaction is letting us execute all that queries
@@ -347,4 +410,67 @@ func (r *MovieRepository) GetActorsByMovieID(ctx context.Context, movieID int) (
 	}
 
 	return actors, nil
+}
+func (r *MovieRepository) GetActorIDsByMovieID(ctx context.Context, movieID int) ([]int, error) {
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT actor_id
+		FROM movie_actors
+		WHERE movie_id = ?
+		ORDER BY actor_id
+	`, movieID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	actorIDs := make([]int, 0)
+
+	for rows.Next() {
+		var actorID int
+
+		if err := rows.Scan(&actorID); err != nil {
+			return nil, err
+		}
+
+		actorIDs = append(actorIDs, actorID)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return actorIDs, nil
+}
+func (r *MovieRepository) GetGenreIDsByMovieID(
+	ctx context.Context,
+	movieID int,
+) ([]int, error) {
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT genre_id
+		FROM movie_genres
+		WHERE movie_id = ?
+		ORDER BY genre_id
+	`, movieID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	genreIDs := make([]int, 0)
+
+	for rows.Next() {
+		var genreID int
+
+		if err := rows.Scan(&genreID); err != nil {
+			return nil, err
+		}
+
+		genreIDs = append(genreIDs, genreID)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return genreIDs, nil
 }
