@@ -196,7 +196,7 @@ func (s *MovieService) GetActors(ctx context.Context, movieID int) ([]model.Acto
 	return s.movieRepo.GetActorsByMovieID(ctx, movieID)
 }
 
-func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([]model.Movie, error) {
+func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([]model.MovieResponse, error) {
 	if filter.GenreID != nil {
 		if _, err := s.genreService.GetByID(ctx, *filter.GenreID); err != nil {
 			return nil, err
@@ -208,5 +208,32 @@ func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([
 		}
 	}
 
-	return s.movieRepo.GetList(ctx, filter)
+	movies, err := s.movieRepo.GetList(ctx, filter)
+	if err != nil {
+		return nil, err
+	}
+
+	response := make([]model.MovieResponse, 0, len(movies))
+
+	for _, movie := range movies {
+		actorIDs, err := s.movieRepo.GetActorIDsByMovieID(ctx, movie.ID)
+		if err != nil {
+			return nil, err
+		}
+
+		genreIDs, err := s.movieRepo.GetGenreIDsByMovieID(ctx, movie.ID)
+		if err != nil {
+			return nil, err
+		}
+
+		response = append(response, model.MovieResponse{
+			ID:          movie.ID,
+			Title:       movie.Title,
+			ReleaseYear: movie.ReleaseYear,
+			Duration:    movie.Duration,
+			ActorIDs:    actorIDs,
+			GenreIDs:    genreIDs,
+		})
+	}
+	return response, nil
 }
