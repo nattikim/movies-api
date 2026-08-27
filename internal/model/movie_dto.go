@@ -4,6 +4,8 @@ type CreateMovie struct {
 	Title       *string `json:"title"`
 	ReleaseYear *int    `json:"releaseYear"`
 	Duration    *int    `json:"duration"`
+	ActorIDs    []int   `json:"actors"`
+	GenreIDs    []int   `json:"genres"`
 }
 
 type MovieResponse struct {

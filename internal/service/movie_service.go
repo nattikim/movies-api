@@ -22,7 +22,7 @@ func NewMovieService(movieRepo *repository.MovieRepository, genreService *GenreS
 		actorService: actorService}
 }
 
-func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*model.Movie, error) {
+func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*model.MovieResponse, error) {
 	if req.Title == nil && req.Duration == nil && req.ReleaseYear == nil {
 		return nil, fmt.Errorf("%w: title,releaseYear and duration are required", model.ErrInvalidInput)
 	}
@@ -52,7 +52,22 @@ func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*mode
 	if duration < 1 {
 		return nil, fmt.Errorf("%w: invalid duration", model.ErrInvalidInput)
 	}
-
+	for _, actorID := range req.ActorIDs {
+		if actorID < 1 {
+			return nil, fmt.Errorf("%w: actor id must be positive", model.ErrInvalidInput)
+		}
+		if _, err := s.actorService.GetByID(ctx, actorID); err != nil {
+			return nil, fmt.Errorf("%w: actor with id %d does not exist", model.ErrNotFound, actorID)
+		}
+	}
+	for _, genreID := range req.GenreIDs {
+		if genreID < 1 {
+			return nil, fmt.Errorf("%w: genre id must be positive", model.ErrInvalidInput)
+		}
+		if _, err := s.genreService.GetByID(ctx, genreID); err != nil {
+			return nil, fmt.Errorf("%w: genre with id %d does not exist", model.ErrNotFound, genreID)
+		}
+	}
 	movie := model.Movie{
 		Title:       title,
 		ReleaseYear: releaseYear,
@@ -63,12 +78,18 @@ func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*mode
 	if err != nil {
 		return nil, err
 	}
-	return &model.Movie{
-		ID:          id,
-		Title:       title,
-		ReleaseYear: releaseYear,
-		Duration:    duration,
-	}, nil
+	if len(req.ActorIDs) > 0 {
+		if err := s.movieRepo.AddActorsToMovie(ctx, id, req.ActorIDs); err != nil {
+			return nil, err
+		}
+	}
+
+	if len(req.GenreIDs) > 0 {
+		if err := s.movieRepo.AddGenresToMovie(ctx, id, req.GenreIDs); err != nil {
+			return nil, err
+		}
+	}
+	return s.GetByID(ctx, id)
 }
 
 func (s *MovieService) Delete(ctx context.Context, id int) error {
