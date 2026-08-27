@@ -75,17 +75,29 @@ func (s *MovieService) Delete(ctx context.Context, id int) error {
 
 	return s.movieRepo.Delete(ctx, id)
 }
-func (s *MovieService) GetByID(ctx context.Context, id int) (*model.Movie, error) {
-	if id < 1 {
-		return nil, fmt.Errorf("%w: invalid movie id", model.ErrInvalidInput)
-	}
+func (s *MovieService) GetByID(ctx context.Context, id int) (*model.MovieResponse, error) {
 
 	movie, err := s.movieRepo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
+	actorIDs, err := s.movieRepo.GetActorIDsByMovieID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	genreIDs, err := s.movieRepo.GetGenreIDsByMovieID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
 
-	return &movie, nil
+	return &model.MovieResponse{
+		ID:          movie.ID,
+		Title:       movie.Title,
+		ReleaseYear: movie.ReleaseYear,
+		Duration:    movie.Duration,
+		ActorIDs:    actorIDs,
+		GenreIDs:    genreIDs,
+	}, nil
 }
 
 func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovieRequest) (*model.Movie, error) {

@@ -1,5 +1,14 @@
 package model
 
+type MovieResponse struct {
+	ID          int    `json:"id"`
+	Title       string `json:"title"`
+	ReleaseYear int    `json:"releaseYear"`
+	Duration    int    `json:"duration"`
+	ActorIDs    []int  `json:"actors"`
+	GenreIDs    []int  `json:"genres"`
+}
+
 // AddGenreToMovieRequest lets us add genre to existing movie
 type AddGenresToMovieRequest struct {
 	GenreIDs []int `json:"genreIds"`

@@ -310,3 +310,66 @@ func (r *MovieRepository) GetActorsByMovieID(ctx context.Context, movieID int) (
 
 	return actors, nil
 }
+func (r *MovieRepository) GetActorIDsByMovieID(ctx context.Context, movieID int) ([]int, error) {
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT actor_id
+		FROM movie_actors
+		WHERE movie_id = ?
+		ORDER BY actor_id
+	`, movieID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	actorIDs := make([]int, 0)
+
+	for rows.Next() {
+		var actorID int
+
+		if err := rows.Scan(&actorID); err != nil {
+			return nil, err
+		}
+
+		actorIDs = append(actorIDs, actorID)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return actorIDs, nil
+}
+func (r *MovieRepository) GetGenreIDsByMovieID(
+	ctx context.Context,
+	movieID int,
+) ([]int, error) {
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT genre_id
+		FROM movie_genres
+		WHERE movie_id = ?
+		ORDER BY genre_id
+	`, movieID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	genreIDs := make([]int, 0)
+
+	for rows.Next() {
+		var genreID int
+
+		if err := rows.Scan(&genreID); err != nil {
+			return nil, err
+		}
+
+		genreIDs = append(genreIDs, genreID)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return genreIDs, nil
+}
