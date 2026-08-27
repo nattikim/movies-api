@@ -124,6 +124,9 @@ func (r *MovieRepository) UpdateMovieGenres(ctx context.Context, movieID int, ge
 			VALUES (?, ?)
 		`, movieID, genreID)
 		if err != nil {
+			if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+				return fmt.Errorf("%w same genre id's provided in genres ", model.ErrConflict)
+			}
 			return err
 		}
 	}
@@ -153,6 +156,9 @@ func (r *MovieRepository) UpdateMovieActors(ctx context.Context, movieID int, ac
 			VALUES (?, ?)
 		`, movieID, actorID)
 		if err != nil {
+			if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+				return fmt.Errorf("%w same actor id's provided in actors ", model.ErrConflict)
+			}
 			return err
 		}
 	}
