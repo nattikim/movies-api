@@ -100,13 +100,13 @@ func (s *MovieService) GetByID(ctx context.Context, id int) (*model.MovieRespons
 	}, nil
 }
 
-func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovieRequest) (*model.Movie, error) {
+func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovieRequest) (*model.MovieResponse, error) {
 	movie, err := s.movieRepo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
-	if req.Title == nil && req.Duration == nil && req.ReleaseYear == nil {
+	if req.Title == nil && req.Duration == nil && req.ReleaseYear == nil && req.ActorIDs == nil && req.GenreIDs == nil {
 		return nil, fmt.Errorf("%w: at least one field is required", model.ErrInvalidInput)
 	}
 	if req.Title != nil {
@@ -130,16 +130,49 @@ func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovie
 		}
 		movie.Duration = *req.Duration
 	}
+	if req.ActorIDs != nil {
+		for _, actorID := range *req.ActorIDs {
+			if actorID < 1 {
+				return nil, fmt.Errorf("%w: actor id must be positive", model.ErrInvalidInput)
+			}
 
+			if _, err := s.actorService.GetByID(ctx, actorID); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if req.GenreIDs != nil {
+		for _, genreID := range *req.GenreIDs {
+			if genreID < 1 {
+				return nil, fmt.Errorf("%w: genre id must be positive", model.ErrInvalidInput)
+			}
+
+			if _, err := s.genreService.GetByID(ctx, genreID); err != nil {
+				return nil, err
+			}
+		}
+	}
 	err = s.movieRepo.Update(ctx, id, model.Movie{
 		Title:       movie.Title,
 		ReleaseYear: movie.ReleaseYear,
 		Duration:    movie.Duration,
 	})
+	if req.ActorIDs != nil {
+		if err := s.movieRepo.UpdateMovieActors(ctx, id, *req.ActorIDs); err != nil {
+			return nil, err
+		}
+	}
+
+	if req.GenreIDs != nil {
+		if err := s.movieRepo.UpdateMovieGenres(ctx, id, *req.GenreIDs); err != nil {
+			return nil, err
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
-	return &movie, nil
+	// this is saving us from lots of boilerplate code
+	return s.GetByID(ctx, id)
 }
 func (s *MovieService) AddGenres(ctx context.Context, movieID int, genreIDs []int) error {
 	// Make sure the movie exists.

@@ -102,6 +102,63 @@ func (r *MovieRepository) Update(ctx context.Context, id int, movie model.Movie)
 	return nil
 }
 
+// UpdateMovieGenres deletes movies existing genres and adds provided genres
+func (r *MovieRepository) UpdateMovieGenres(ctx context.Context, movieID int, genreIDs []int) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	_, err = tx.ExecContext(ctx, `
+		DELETE FROM movie_genres
+		WHERE movie_id = ?
+	`, movieID)
+	if err != nil {
+		return err
+	}
+
+	for _, genreID := range genreIDs {
+		_, err := tx.ExecContext(ctx, `
+			INSERT INTO movie_genres (movie_id, genre_id)
+			VALUES (?, ?)
+		`, movieID, genreID)
+		if err != nil {
+			return err
+		}
+	}
+
+	return tx.Commit()
+}
+
+// UpdateMovieActors deletes movies existing actors and adds provided actors
+func (r *MovieRepository) UpdateMovieActors(ctx context.Context, movieID int, actorIDs []int) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	_, err = tx.ExecContext(ctx, `
+		DELETE FROM movie_actors
+		WHERE movie_id = ?
+	`, movieID)
+	if err != nil {
+		return err
+	}
+
+	for _, actorID := range actorIDs {
+		_, err := tx.ExecContext(ctx, `
+			INSERT INTO movie_actors (movie_id, actor_id)
+			VALUES (?, ?)
+		`, movieID, actorID)
+		if err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
 // DeleteMovie deletes existing movie or throws
 func (r *MovieRepository) Delete(ctx context.Context, id int) error {
 	// transaction is letting us execute all that queries

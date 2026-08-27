@@ -22,6 +22,7 @@ type CreateGenre struct {
 type UpdateGenre struct {
 	Name *string `json:"name"`
 }
+
 type UpdateActor struct {
 	Name      *string `json:"name"`
 	BirthDate *string `json:"birthDate"`
