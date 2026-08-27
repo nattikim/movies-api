@@ -35,15 +35,7 @@ func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusCreated, movie)
 }
-func (h *MovieHandler) GetAll(w http.ResponseWriter, r *http.Request) {
-	movies, err := h.movieService.GetAll(r.Context())
-	if err != nil {
-		WriteError(w, err)
-		return
-	}
 
-	WriteJSON(w, http.StatusOK, movies)
-}
 func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	if idRaw == "" {
@@ -161,6 +153,22 @@ func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *MovieHandler) GetActors(w http.ResponseWriter, r *http.Request) {
+	idRaw := strings.TrimSpace(r.PathValue("id"))
+	movieID, err := strconv.Atoi(idRaw)
+	if err != nil || movieID < 1 {
+		WriteError(w, fmt.Errorf("%w: movie id must be a positive number", model.ErrInvalidInput))
+		return
+	}
+	actors, err := h.movieService.GetActors(r.Context(), movieID)
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	WriteJSON(w, http.StatusOK, actors)
 }
 func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()

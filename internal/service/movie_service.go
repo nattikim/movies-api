@@ -23,37 +23,52 @@ func NewMovieService(movieRepo *repository.MovieRepository, genreService *GenreS
 }
 
 func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*model.Movie, error) {
-	title := strings.TrimSpace(req.Title)
+	if req.Title == nil && req.Duration == nil && req.ReleaseYear == nil {
+		return nil, fmt.Errorf("%w: title,releaseYear and duration are required", model.ErrInvalidInput)
+	}
+	if req.Title == nil {
+		return nil, fmt.Errorf("%w: title is required", model.ErrInvalidInput)
+	}
+
+	if req.ReleaseYear == nil {
+		return nil, fmt.Errorf("%w: releaseYear is required", model.ErrInvalidInput)
+	}
+
+	if req.Duration == nil {
+		return nil, fmt.Errorf("%w: duration is required", model.ErrInvalidInput)
+	}
+
+	title := strings.TrimSpace(*req.Title)
 	if title == "" {
-		return nil, fmt.Errorf("%w: title name cannot be empty", model.ErrInvalidInput)
+		return nil, fmt.Errorf("%w: title cannot be empty", model.ErrInvalidInput)
 	}
-	req.Title = title
-	releaseYear := req.ReleaseYear
+
+	releaseYear := *req.ReleaseYear
 	if releaseYear < 1900 {
-		return nil, fmt.Errorf("%w: release year  cannot be earlier than 1900", model.ErrInvalidInput)
+		return nil, fmt.Errorf("%w: invalid release year", model.ErrInvalidInput)
 	}
-	duration := req.Duration
+
+	duration := *req.Duration
 	if duration < 1 {
-		return nil, fmt.Errorf("%w: duration  cannot be smaller than 1", model.ErrInvalidInput)
+		return nil, fmt.Errorf("%w: invalid duration", model.ErrInvalidInput)
 	}
-	id, err := s.movieRepo.Create(ctx, req)
+
+	movie := model.Movie{
+		Title:       title,
+		ReleaseYear: releaseYear,
+		Duration:    duration,
+	}
+
+	id, err := s.movieRepo.Create(ctx, movie)
 	if err != nil {
 		return nil, err
 	}
-
 	return &model.Movie{
 		ID:          id,
 		Title:       title,
 		ReleaseYear: releaseYear,
 		Duration:    duration,
 	}, nil
-}
-func (s *MovieService) GetAll(ctx context.Context) ([]model.Movie, error) {
-	response, err := s.movieRepo.GetAll(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return response, nil
 }
 
 func (s *MovieService) Delete(ctx context.Context, id int) error {
@@ -80,40 +95,31 @@ func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovie
 	}
 
 	if req.Title == nil && req.Duration == nil && req.ReleaseYear == nil {
-		return nil, model.ErrInvalidInput
+		return nil, fmt.Errorf("%w: at least one field is required", model.ErrInvalidInput)
 	}
 	if req.Title != nil {
 		title := strings.TrimSpace(*req.Title)
 		if title == "" {
 			return nil, fmt.Errorf("%w: title cannot be empty", model.ErrInvalidInput)
 		}
-
 		movie.Title = title
 	}
 
 	if req.ReleaseYear != nil {
 		if *req.ReleaseYear < 1900 {
-			return nil, fmt.Errorf(
-				"%w: release year cannot be earlier than 1900",
-				model.ErrInvalidInput,
-			)
+			return nil, fmt.Errorf("%w: release year cannot be earlier than 1900", model.ErrInvalidInput)
 		}
-
 		movie.ReleaseYear = *req.ReleaseYear
 	}
 
 	if req.Duration != nil {
 		if *req.Duration < 1 {
-			return nil, fmt.Errorf(
-				"%w: duration cannot be smaller than 1",
-				model.ErrInvalidInput,
-			)
+			return nil, fmt.Errorf("%w: duration cannot be smaller than 1", model.ErrInvalidInput)
 		}
-
 		movie.Duration = *req.Duration
 	}
 
-	err = s.movieRepo.Update(ctx, id, model.CreateMovie{
+	err = s.movieRepo.Update(ctx, id, model.Movie{
 		Title:       movie.Title,
 		ReleaseYear: movie.ReleaseYear,
 		Duration:    movie.Duration,
@@ -169,13 +175,21 @@ func (s *MovieService) AddActors(ctx context.Context, movieID int, actorIDs []in
 
 	return s.movieRepo.AddActorsToMovie(ctx, movieID, actorIDs)
 }
+
+func (s *MovieService) GetActors(ctx context.Context, movieID int) ([]model.Actor, error) {
+	if _, err := s.movieRepo.GetByID(ctx, movieID); err != nil {
+		return nil, err
+	}
+
+	return s.movieRepo.GetActorsByMovieID(ctx, movieID)
+}
+
 func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([]model.Movie, error) {
 	if filter.GenreID != nil {
 		if _, err := s.genreService.GetByID(ctx, *filter.GenreID); err != nil {
 			return nil, err
 		}
 	}
-
 	if filter.ActorID != nil {
 		if _, err := s.actorService.GetByID(ctx, *filter.ActorID); err != nil {
 			return nil, err
