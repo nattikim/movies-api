@@ -273,6 +273,44 @@ func (r *MovieRepository) GetList(ctx context.Context, filter model.MovieFilter)
 	return movies, nil
 }
 
+func (r *MovieRepository) SearchByTitle(ctx context.Context, title string) ([]model.Movie, error) {
+	query := `
+		SELECT id, title, release_year, duration
+		FROM movies
+		WHERE LOWER(title) LIKE '%' || LOWER(?) || '%'
+		ORDER BY id ASC
+	`
+
+	rows, err := r.db.QueryContext(ctx, query, title)
+	if err != nil {
+		return nil, fmt.Errorf("search movies: %w", err)
+	}
+	defer rows.Close()
+
+	movies := make([]model.Movie, 0)
+
+	for rows.Next() {
+		var movie model.Movie
+
+		if err := rows.Scan(
+			&movie.ID,
+			&movie.Title,
+			&movie.ReleaseYear,
+			&movie.Duration,
+		); err != nil {
+			return nil, fmt.Errorf("scan movie: %w", err)
+		}
+
+		movies = append(movies, movie)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate search results: %w", err)
+	}
+
+	return movies, nil
+}
+
 func (r *MovieRepository) GetActorsByMovieID(ctx context.Context, movieID int) ([]model.Actor, error) {
 	query := `
 		SELECT a.id, a.name, a.birth_date

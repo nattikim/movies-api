@@ -244,6 +244,35 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusOK, movies)
 }
+
+func (h *MovieHandler) Search(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+
+	allowed := map[string]bool{
+		"title": true,
+	}
+
+	for key := range query {
+		if !allowed[key] {
+			WriteError(w, fmt.Errorf("%w: unknown query parameter %q", model.ErrInvalidInput, key))
+			return
+		}
+	}
+
+	title := strings.TrimSpace(query.Get("title"))
+	if title == "" {
+		WriteError(w, fmt.Errorf("%w: title query parameter is required", model.ErrInvalidInput))
+		return
+	}
+
+	movies, err := h.movieService.SearchByTitle(r.Context(), title)
+	if err != nil {
+		WriteError(w, err)
+		return
+	}
+
+	WriteJSON(w, http.StatusOK, movies)
+}
 func getPositiveIntQuery(query map[string][]string, key string) (*int, error) {
 	values, exists := query[key]
 	if !exists {

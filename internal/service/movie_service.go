@@ -198,3 +198,12 @@ func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([
 
 	return s.movieRepo.GetList(ctx, filter)
 }
+
+func (s *MovieService) SearchByTitle(ctx context.Context, title string) ([]model.Movie, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return nil, fmt.Errorf("%w: title query parameter cannot be empty", model.ErrInvalidInput)
+	}
+
+	return s.movieRepo.SearchByTitle(ctx, title)
+}
