@@ -84,6 +84,7 @@ func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// Create godoc
 // @Summary Get movie by ID
 // @Description Returns a movie including actor and genre IDs
 // @Tags movies
@@ -113,6 +114,21 @@ func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusOK, movie)
 }
+
+// Create godoc
+// Update partially updates a movie and its actor and genre relationships.
+// @Summary Update movie
+// @Description Partially updates a movie. Title, release year, duration, actors, and genres are optional. If actors or genres are provided, the existing relationships are replaced with the provided IDs.
+// @Tags movies
+// @Accept json
+// @Produce json
+// @Param id path int true "Movie ID"
+// @Param movie body model.UpdateMovieRequest true "Fields to update"
+// @Success 200 {object} model.MovieResponse
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /movies/{id} [patch]
 func (h *MovieHandler) Update(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil || id < 1 {
@@ -136,6 +152,21 @@ func (h *MovieHandler) Update(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, movie)
 }
 
+// Create godoc
+// AddGenres adds genres to a movie.
+// @Summary Add genres to movie
+// @Description Adds one or more existing genres to a movie
+// @Tags movies
+// @Accept json
+// @Produce json
+// @Param id path int true "Movie ID"
+// @Param genres body []int true "Genre IDs"
+// @Success 204 "No Content"
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /movies/{id}/genres [post]
 func (h *MovieHandler) AddGenres(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 
@@ -162,6 +193,22 @@ func (h *MovieHandler) AddGenres(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusNoContent)
 }
+
+// Create godoc
+// AddActors adds actors to a movie.
+// @Summary Add actors to movie
+// @Description Adds one or more existing actors to a movie
+// @Tags movies
+// @Accept json
+// @Produce json
+// @Param id path int true "Movie ID"
+// @Param actors body []int true "Actor IDs"
+// @Success 204 "No Content"
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /movies/{id}/actors [post]
 func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 
@@ -189,6 +236,18 @@ func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// Create godoc
+// GetActors returns all actors related to a movie.
+// @Summary Get movie actors
+// @Description Returns all actors related to the specified movie
+// @Tags movies
+// @Produce json
+// @Param id path int true "Movie ID"
+// @Success 200 {array} model.Actor
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /movies/{id}/actors [get]
 func (h *MovieHandler) GetActors(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	movieID, err := strconv.Atoi(idRaw)
@@ -204,6 +263,23 @@ func (h *MovieHandler) GetActors(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusOK, actors)
 }
+
+// GetList returns movies with optional filtering and pagination.
+//
+// @Summary Get movies
+// @Description Returns a paginated list of movies. Supports optional filtering by genre, actor, and release year.
+// @Tags movies
+// @Produce json
+// @Param genre query int false "Filter by genre ID"
+// @Param actor query int false "Filter by actor ID"
+// @Param year query int false "Filter by release year"
+// @Param page query int false "Page number, starting from 0" default(0)
+// @Param size query int false "Page size" default(10)
+// @Success 200 {array} model.MovieResponse
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /movies [get]
 func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
