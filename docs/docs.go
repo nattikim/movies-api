@@ -15,7 +15,34 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/actors": {
+        "/api/actors": {
+            "get": {
+                "description": "Returns a list of all actors",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "actors"
+                ],
+                "summary": "Get all actors",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/model.Actor"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            },
             "post": {
                 "description": "Creates a new actor",
                 "consumes": [
@@ -61,7 +88,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/actors/{id}": {
+        "/api/actors/{id}": {
             "get": {
                 "description": "Returns the actor with the specified ID",
                 "produces": [
@@ -106,32 +133,117 @@ const docTemplate = `{
                         }
                     }
                 }
-            }
-        },
-        "/health": {
-            "get": {
-                "description": "Returns the current health status of the API",
+            },
+            "delete": {
+                "description": "Deletes the actor with the specified ID. An actor that is currently related to a movie cannot be deleted.",
+                "tags": [
+                    "actors"
+                ],
+                "summary": "Delete actor",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Actor ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "description": "Partially updates the actor with the specified ID",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "health"
+                    "actors"
                 ],
-                "summary": "Health check",
+                "summary": "Update actor",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Actor ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Fields to update",
+                        "name": "actor",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/model.UpdateActor"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
+                            "$ref": "#/definitions/model.Actor"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
                         }
                     }
                 }
             }
         },
-        "/movies": {
+        "/api/movies": {
             "get": {
                 "description": "Returns a paginated list of movies. Supports optional filtering by genre, actor, and release year.",
                 "produces": [
@@ -262,7 +374,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/movies/search": {
+        "/api/movies/search": {
             "get": {
                 "description": "Returns movies matching the provided title",
                 "produces": [
@@ -306,7 +418,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/movies/{id}": {
+        "/api/movies/{id}": {
             "get": {
                 "description": "Returns a movie including actor and genre IDs",
                 "produces": [
@@ -446,7 +558,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/movies/{id}/actors": {
+        "/api/movies/{id}/actors": {
             "get": {
                 "description": "Returns all actors related to the specified movie",
                 "produces": [
@@ -559,7 +671,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/movies/{id}/genres": {
+        "/api/movies/{id}/genres": {
             "post": {
                 "description": "Adds one or more existing genres to a movie",
                 "consumes": [
@@ -619,6 +731,29 @@ const docTemplate = `{
                         "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "description": "Returns the current health status of the API",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "health"
+                ],
+                "summary": "Health check",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
                         }
                     }
                 }
@@ -714,6 +849,17 @@ const docTemplate = `{
                 }
             }
         },
+        "model.UpdateActor": {
+            "type": "object",
+            "properties": {
+                "birthDate": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "model.UpdateMovieRequest": {
             "type": "object",
             "properties": {
@@ -747,7 +893,7 @@ const docTemplate = `{
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
 	Host:             "",
-	BasePath:         "/api",
+	BasePath:         "",
 	Schemes:          []string{},
 	Title:            "Movies API",
 	Description:      "REST API for movies, actors and genres.",

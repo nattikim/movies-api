@@ -29,7 +29,7 @@ func NewMovieHandler(movieService *service.MovieService) *MovieHandler {
 // @Failure 404 {object} model.ErrorResponse
 // @Failure 409 {object} model.ErrorResponse
 // @Failure 500 {object} model.ErrorResponse
-// @Router /movies [post]
+// @Router /api/movies [post]
 func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateMovie
 	decoder := json.NewDecoder(r.Body)
@@ -58,7 +58,7 @@ func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} model.ErrorResponse
 // @Failure 404 {object} model.ErrorResponse
 // @Failure 500 {object} model.ErrorResponse
-// @Router /movies/{id} [delete]
+// @Router /api/movies/{id} [delete]
 func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	if idRaw == "" {
@@ -90,7 +90,7 @@ func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {object} model.MovieResponse
 // @Failure 400 {object} model.ErrorResponse
 // @Failure 404 {object} model.ErrorResponse
-// @Router /movies/{id} [get]
+// @Router /api/movies/{id} [get]
 func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	if idRaw == "" {
@@ -124,7 +124,7 @@ func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} model.ErrorResponse
 // @Failure 404 {object} model.ErrorResponse
 // @Failure 500 {object} model.ErrorResponse
-// @Router /movies/{id} [patch]
+// @Router /api/movies/{id} [patch]
 func (h *MovieHandler) Update(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil || id < 1 {
@@ -161,7 +161,7 @@ func (h *MovieHandler) Update(w http.ResponseWriter, r *http.Request) {
 // @Failure 404 {object} model.ErrorResponse
 // @Failure 409 {object} model.ErrorResponse
 // @Failure 500 {object} model.ErrorResponse
-// @Router /movies/{id}/genres [post]
+// @Router /api/movies/{id}/genres [post]
 func (h *MovieHandler) AddGenres(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 
@@ -202,7 +202,7 @@ func (h *MovieHandler) AddGenres(w http.ResponseWriter, r *http.Request) {
 // @Failure 404 {object} model.ErrorResponse
 // @Failure 409 {object} model.ErrorResponse
 // @Failure 500 {object} model.ErrorResponse
-// @Router /movies/{id}/actors [post]
+// @Router /api/movies/{id}/actors [post]
 func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 
@@ -240,7 +240,7 @@ func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} model.ErrorResponse
 // @Failure 404 {object} model.ErrorResponse
 // @Failure 500 {object} model.ErrorResponse
-// @Router /movies/{id}/actors [get]
+// @Router /api/movies/{id}/actors [get]
 func (h *MovieHandler) GetActors(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	movieID, err := strconv.Atoi(idRaw)
@@ -272,7 +272,7 @@ func (h *MovieHandler) GetActors(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} model.ErrorResponse
 // @Failure 404 {object} model.ErrorResponse
 // @Failure 500 {object} model.ErrorResponse
-// @Router /movies [get]
+// @Router /api/movies [get]
 func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
@@ -357,7 +357,7 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {array} model.MovieResponse
 // @Failure 400 {object} model.ErrorResponse
 // @Failure 500 {object} model.ErrorResponse
-// @Router /movies/search [get]
+// @Router /api/movies/search [get]
 func (h *MovieHandler) Search(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 

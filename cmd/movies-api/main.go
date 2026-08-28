@@ -10,7 +10,6 @@ import (
 // @title Movies API
 // @version 1.0
 // @description REST API for movies, actors and genres.
-// @BasePath /api
 func main() {
 	cfg := config.Load()
 

@@ -1,4 +1,3 @@
-basePath: /api
 definitions:
   model.Actor:
     properties:
@@ -57,6 +56,13 @@ definitions:
       title:
         type: string
     type: object
+  model.UpdateActor:
+    properties:
+      birthDate:
+        type: string
+      name:
+        type: string
+    type: object
   model.UpdateMovieRequest:
     properties:
       actors:
@@ -80,7 +86,25 @@ info:
   title: Movies API
   version: "1.0"
 paths:
-  /actors:
+  /api/actors:
+    get:
+      description: Returns a list of all actors
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Actor'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Get all actors
+      tags:
+      - actors
     post:
       consumes:
       - application/json
@@ -110,7 +134,38 @@ paths:
       summary: Create actor
       tags:
       - actors
-  /actors/{id}:
+  /api/actors/{id}:
+    delete:
+      description: Deletes the actor with the specified ID. An actor that is currently
+        related to a movie cannot be deleted.
+      parameters:
+      - description: Actor ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Delete actor
+      tags:
+      - actors
     get:
       description: Returns the actor with the specified ID
       parameters:
@@ -141,22 +196,49 @@ paths:
       summary: Get actor by ID
       tags:
       - actors
-  /health:
-    get:
-      description: Returns the current health status of the API
+    patch:
+      consumes:
+      - application/json
+      description: Partially updates the actor with the specified ID
+      parameters:
+      - description: Actor ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Fields to update
+        in: body
+        name: actor
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateActor'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Health check
+            $ref: '#/definitions/model.Actor'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Update actor
       tags:
-      - health
-  /movies:
+      - actors
+  /api/movies:
     get:
       description: Returns a paginated list of movies. Supports optional filtering
         by genre, actor, and release year.
@@ -245,7 +327,7 @@ paths:
       summary: Create movie
       tags:
       - movies
-  /movies/{id}:
+  /api/movies/{id}:
     delete:
       description: Deletes a movie and all of its relationships from movie_actors
         and movie_genres
@@ -341,7 +423,7 @@ paths:
       summary: Update movie
       tags:
       - movies
-  /movies/{id}/actors:
+  /api/movies/{id}/actors:
     get:
       description: Returns all actors related to the specified movie
       parameters:
@@ -416,7 +498,7 @@ paths:
       summary: Add actors to movie
       tags:
       - movies
-  /movies/{id}/genres:
+  /api/movies/{id}/genres:
     post:
       consumes:
       - application/json
@@ -459,7 +541,7 @@ paths:
       summary: Add genres to movie
       tags:
       - movies
-  /movies/search:
+  /api/movies/search:
     get:
       description: Returns movies matching the provided title
       parameters:
@@ -488,4 +570,19 @@ paths:
       summary: Search movies by title
       tags:
       - movies
+  /health:
+    get:
+      description: Returns the current health status of the API
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Health check
+      tags:
+      - health
 swagger: "2.0"
