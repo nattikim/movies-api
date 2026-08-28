@@ -10,6 +10,7 @@ import (
 	_ "movies-api/docs"
 )
 
+// Router configures and returns the application's HTTP multiplexer with all API routes and middleware.
 func router(h *handler.Handler) http.Handler {
 	mux := http.NewServeMux()
 
