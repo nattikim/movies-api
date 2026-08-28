@@ -309,7 +309,8 @@ func (r *MovieRepository) GetList(ctx context.Context, filter model.MovieFilter)
 		if filter.Page != nil {
 			page = *filter.Page
 		}
-
+		// 	offset here means How many rows should SQL skip before it starts returning results .
+		// 	if page is zero , there is no skip and bringing from first row data
 		offset := page * *filter.PageSize
 
 		query += ` LIMIT ? OFFSET ?`
