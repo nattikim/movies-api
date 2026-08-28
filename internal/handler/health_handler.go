@@ -6,7 +6,6 @@ import (
 )
 
 // Health returns the current health status of the API.
-//
 // @Summary Health check
 // @Description Returns the current health status of the API
 // @Tags health

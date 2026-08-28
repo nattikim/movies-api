@@ -18,6 +18,17 @@ func NewActorHandler(actorService *service.ActorService) *ActorHandler {
 	return &ActorHandler{actorService: actorService}
 }
 
+// Create creates a new actor.
+// @Summary Create actor
+// @Description Creates a new actor
+// @Tags actors
+// @Accept json
+// @Produce json
+// @Param actor body model.CreateActor true "Actor"
+// @Success 201 {object} model.Actor
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /actors [post]
 func (h *ActorHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateActor
 	decoder := json.NewDecoder(r.Body)
@@ -36,6 +47,18 @@ func (h *ActorHandler) Create(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusCreated, actor)
 }
 
+// GetByID returns an actor by ID.
+//
+// @Summary Get actor by ID
+// @Description Returns the actor with the specified ID
+// @Tags actors
+// @Produce json
+// @Param id path int true "Actor ID"
+// @Success 200 {object} model.Actor
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /actors/{id} [get]
 func (h *ActorHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	value := strings.TrimSpace(r.PathValue("id"))
 	if value == "" {
