@@ -1,0 +1,145 @@
+basePath: /api
+definitions:
+  model.CreateMovie:
+    properties:
+      actors:
+        items:
+          type: integer
+        type: array
+      duration:
+        type: integer
+      genres:
+        items:
+          type: integer
+        type: array
+      releaseYear:
+        type: integer
+      title:
+        type: string
+    type: object
+  model.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  model.MovieResponse:
+    properties:
+      actors:
+        items:
+          type: integer
+        type: array
+      duration:
+        type: integer
+      genres:
+        items:
+          type: integer
+        type: array
+      id:
+        type: integer
+      releaseYear:
+        type: integer
+      title:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: REST API for movies, actors and genres.
+  title: Movies API
+  version: "1.0"
+paths:
+  /movies:
+    post:
+      consumes:
+      - application/json
+      description: Creates a movie with title, release year, duration, and optional
+        actor and genre IDs
+      parameters:
+      - description: Movie
+        in: body
+        name: movie
+        required: true
+        schema:
+          $ref: '#/definitions/model.CreateMovie'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.MovieResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Create movie
+      tags:
+      - movies
+  /movies/{id}:
+    delete:
+      description: Deletes a movie and all of its relationships from movie_actors
+        and movie_genres
+      parameters:
+      - description: Movie ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Delete movie
+      tags:
+      - movies
+    get:
+      description: Returns a movie including actor and genre IDs
+      parameters:
+      - description: Movie ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.MovieResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Get movie by ID
+      tags:
+      - movies
+swagger: "2.0"

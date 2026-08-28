@@ -18,6 +18,19 @@ func NewMovieHandler(movieService *service.MovieService) *MovieHandler {
 	return &MovieHandler{movieService: movieService}
 }
 
+// Create godoc
+// @Summary Create movie
+// @Description Creates a movie with title, release year, duration, and optional actor and genre IDs
+// @Tags movies
+// @Accept json
+// @Produce json
+// @Param movie body model.CreateMovie true "Movie"
+// @Success 201 {object} model.MovieResponse
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /movies [post]
 func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateMovie
 	decoder := json.NewDecoder(r.Body)
@@ -36,6 +49,18 @@ func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusCreated, movie)
 }
 
+// Create godoc
+// Delete deletes a movie and its related actor and genre relationships.
+// @Summary Delete movie
+// @Description Deletes a movie and all of its relationships from movie_actors and movie_genres
+// @Tags movies
+// @Produce json
+// @Param id path int true "Movie ID"
+// @Success 204 "No Content"
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /movies/{id} [delete]
 func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	if idRaw == "" {
@@ -59,6 +84,15 @@ func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// @Summary Get movie by ID
+// @Description Returns a movie including actor and genre IDs
+// @Tags movies
+// @Produce json
+// @Param id path int true "Movie ID"
+// @Success 200 {object} model.MovieResponse
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Router /movies/{id} [get]
 func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	idRaw := strings.TrimSpace(r.PathValue("id"))
 	if idRaw == "" {
