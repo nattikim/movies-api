@@ -292,11 +292,23 @@ func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([
 	return response, nil
 }
 
-func (s *MovieService) SearchByTitle(ctx context.Context, title string) ([]model.Movie, error) {
+func (s *MovieService) SearchByTitle(ctx context.Context, title string) ([]model.MovieResponse, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
 		return nil, fmt.Errorf("%w: title query parameter cannot be empty", model.ErrInvalidInput)
 	}
+	movies, err := s.movieRepo.SearchByTitle(ctx, title)
+	if err != nil {
+		return nil, err
+	}
+	response := make([]model.MovieResponse, 0)
+	for _, movie := range movies {
+		movieResponse, err := s.GetByID(ctx, movie.ID)
+		if err != nil {
+			return nil, err
+		}
+		response = append(response, *movieResponse)
+	}
 
-	return s.movieRepo.SearchByTitle(ctx, title)
+	return response, nil
 }

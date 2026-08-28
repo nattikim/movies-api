@@ -18,6 +18,17 @@ func NewActorHandler(actorService *service.ActorService) *ActorHandler {
 	return &ActorHandler{actorService: actorService}
 }
 
+// Create creates a new actor.
+// @Summary Create actor
+// @Description Creates a new actor
+// @Tags actors
+// @Accept json
+// @Produce json
+// @Param actor body model.CreateActor true "Actor"
+// @Success 201 {object} model.Actor
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/actors [post]
 func (h *ActorHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateActor
 	decoder := json.NewDecoder(r.Body)
@@ -36,6 +47,18 @@ func (h *ActorHandler) Create(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusCreated, actor)
 }
 
+// GetByID returns an actor by ID.
+//
+// @Summary Get actor by ID
+// @Description Returns the actor with the specified ID
+// @Tags actors
+// @Produce json
+// @Param id path int true "Actor ID"
+// @Success 200 {object} model.Actor
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/actors/{id} [get]
 func (h *ActorHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	value := strings.TrimSpace(r.PathValue("id"))
 	if value == "" {
@@ -58,6 +81,14 @@ func (h *ActorHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, actor)
 }
 
+// GetAll returns all actors.
+// @Summary Get all actors
+// @Description Returns a list of all actors
+// @Tags actors
+// @Produce json
+// @Success 200 {array} model.Actor
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/actors [get]
 func (h *ActorHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
@@ -81,6 +112,20 @@ func (h *ActorHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, actors)
 }
 
+// Update partially updates an actor.
+// @Summary Update actor
+// @Description Partially updates the actor with the specified ID
+// @Tags actors
+// @Accept json
+// @Produce json
+// @Param id path int true "Actor ID"
+// @Param actor body model.UpdateActor true "Fields to update"
+// @Success 200 {object} model.Actor
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/actors/{id} [patch]
 func (h *ActorHandler) Update(w http.ResponseWriter, r *http.Request) {
 	value := strings.TrimSpace(r.PathValue("id"))
 	if value == "" {
@@ -111,6 +156,17 @@ func (h *ActorHandler) Update(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, actor)
 }
 
+// Delete deletes an actor.
+// @Summary Delete actor
+// @Description Deletes the actor with the specified ID. An actor that is currently related to a movie cannot be deleted.
+// @Tags actors
+// @Param id path int true "Actor ID"
+// @Success 204 "No Content"
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/actors/{id} [delete]
 func (h *ActorHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	value := strings.TrimSpace(r.PathValue("id"))
 	if value == "" {

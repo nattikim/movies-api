@@ -19,4 +19,7 @@ build:
 	mkdir -p bin
 	go build -o bin/movies-api ./cmd/movies-api
 
+swagger:
+	swag init -g cmd/movies-api/main.go
+
 check: check-format vet test build
