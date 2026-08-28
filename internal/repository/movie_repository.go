@@ -299,6 +299,10 @@ func (r *MovieRepository) GetList(ctx context.Context, filter model.MovieFilter)
 
 	query += ` ORDER BY m.id`
 
+	if filter.PageSize == nil && filter.Page != nil {
+		return nil, fmt.Errorf("%w: page parameter requires size parameter", model.ErrInvalidInput)
+	}
+
 	if filter.PageSize != nil {
 		page := 0
 
@@ -309,7 +313,7 @@ func (r *MovieRepository) GetList(ctx context.Context, filter model.MovieFilter)
 		offset := page * *filter.PageSize
 
 		query += ` LIMIT ? OFFSET ?`
-		args = append(args, filter.PageSize, offset)
+		args = append(args, *filter.PageSize, offset)
 	}
 
 	rows, err := r.db.QueryContext(ctx, query, args...)
