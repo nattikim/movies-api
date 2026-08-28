@@ -15,6 +15,11 @@ definitions:
       name:
         type: string
     type: object
+  model.CreateGenre:
+    properties:
+      name:
+        type: string
+    type: object
   model.CreateMovie:
     properties:
       actors:
@@ -35,6 +40,13 @@ definitions:
   model.ErrorResponse:
     properties:
       error:
+        type: string
+    type: object
+  model.Genre:
+    properties:
+      id:
+        type: integer
+      name:
         type: string
     type: object
   model.MovieResponse:
@@ -60,6 +72,11 @@ definitions:
     properties:
       birthDate:
         type: string
+      name:
+        type: string
+    type: object
+  model.UpdateGenre:
+    properties:
       name:
         type: string
     type: object
@@ -238,6 +255,158 @@ paths:
       summary: Update actor
       tags:
       - actors
+  /api/genres:
+    get:
+      description: Returns a list of all genres
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Genre'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Get all genres
+      tags:
+      - genres
+    post:
+      consumes:
+      - application/json
+      description: Creates a new genre
+      parameters:
+      - description: Genre
+        in: body
+        name: genre
+        required: true
+        schema:
+          $ref: '#/definitions/model.CreateGenre'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Genre'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Create genre
+      tags:
+      - genres
+  /api/genres/{id}:
+    delete:
+      description: Deletes the genre with the specified ID. A genre that is currently
+        related to a movie cannot be deleted.
+      parameters:
+      - description: Genre ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Delete genre
+      tags:
+      - genres
+    get:
+      description: Returns the genre with the specified ID
+      parameters:
+      - description: Genre ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Genre'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Get genre by ID
+      tags:
+      - genres
+    patch:
+      consumes:
+      - application/json
+      description: Partially updates the genre with the specified ID
+      parameters:
+      - description: Genre ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Fields to update
+        in: body
+        name: genre
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateGenre'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Genre'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Update genre
+      tags:
+      - genres
   /api/movies:
     get:
       description: Returns a paginated list of movies. Supports optional filtering
