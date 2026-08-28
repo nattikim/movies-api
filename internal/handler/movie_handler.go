@@ -18,7 +18,6 @@ func NewMovieHandler(movieService *service.MovieService) *MovieHandler {
 	return &MovieHandler{movieService: movieService}
 }
 
-// Create godoc
 // @Summary Create movie
 // @Description Creates a movie with title, release year, duration, and optional actor and genre IDs
 // @Tags movies
@@ -49,7 +48,6 @@ func (h *MovieHandler) Create(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusCreated, movie)
 }
 
-// Create godoc
 // Delete deletes a movie and its related actor and genre relationships.
 // @Summary Delete movie
 // @Description Deletes a movie and all of its relationships from movie_actors and movie_genres
@@ -84,7 +82,6 @@ func (h *MovieHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// Create godoc
 // @Summary Get movie by ID
 // @Description Returns a movie including actor and genre IDs
 // @Tags movies
@@ -115,7 +112,6 @@ func (h *MovieHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, movie)
 }
 
-// Create godoc
 // Update partially updates a movie and its actor and genre relationships.
 // @Summary Update movie
 // @Description Partially updates a movie. Title, release year, duration, actors, and genres are optional. If actors or genres are provided, the existing relationships are replaced with the provided IDs.
@@ -152,7 +148,6 @@ func (h *MovieHandler) Update(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, movie)
 }
 
-// Create godoc
 // AddGenres adds genres to a movie.
 // @Summary Add genres to movie
 // @Description Adds one or more existing genres to a movie
@@ -194,7 +189,6 @@ func (h *MovieHandler) AddGenres(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// Create godoc
 // AddActors adds actors to a movie.
 // @Summary Add actors to movie
 // @Description Adds one or more existing actors to a movie
@@ -236,7 +230,6 @@ func (h *MovieHandler) AddActors(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// Create godoc
 // GetActors returns all actors related to a movie.
 // @Summary Get movie actors
 // @Description Returns all actors related to the specified movie
@@ -355,6 +348,16 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, movies)
 }
 
+// Search searches movies by title.
+// @Summary Search movies by title
+// @Description Returns movies matching the provided title
+// @Tags movies
+// @Produce json
+// @Param title query string true "Movie title to search for"
+// @Success 200 {array} model.MovieResponse
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /movies/search [get]
 func (h *MovieHandler) Search(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
@@ -383,6 +386,8 @@ func (h *MovieHandler) Search(w http.ResponseWriter, r *http.Request) {
 
 	WriteJSON(w, http.StatusOK, movies)
 }
+
+// getPositiveIntQuery is a helper function to validate query fields existence and query values are positive integers
 func getPositiveIntQuery(query map[string][]string, key string) (*int, error) {
 	values, exists := query[key]
 	if !exists {
@@ -400,6 +405,8 @@ func getPositiveIntQuery(query map[string][]string, key string) (*int, error) {
 
 	return &value, nil
 }
+
+// getNonNegativeIntQuery is a helper function to validate query fields existence and query values are non negative integers
 func getNonNegativeIntQuery(query map[string][]string, key string) (*int, error) {
 	values, exists := query[key]
 	if !exists {

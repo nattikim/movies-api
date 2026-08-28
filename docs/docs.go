@@ -146,6 +146,50 @@ const docTemplate = `{
                 }
             }
         },
+        "/movies/search": {
+            "get": {
+                "description": "Returns movies matching the provided title",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "movies"
+                ],
+                "summary": "Search movies by title",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Movie title to search for",
+                        "name": "title",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/model.MovieResponse"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/model.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/movies/{id}": {
             "get": {
                 "description": "Returns a movie including actor and genre IDs",
