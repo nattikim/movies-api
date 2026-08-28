@@ -6,7 +6,8 @@ import (
 	"movies-api/internal/handler"
 )
 
-func router(h *handler.Handler) http.Handler {
+// Router initializes and returns the application's HTTP handler with all endpoints registered.
+func Router(h *handler.Handler) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", handler.Health)
