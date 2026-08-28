@@ -1,6 +1,6 @@
 # Movies API
 
-RESTful API for managing movies, genres, actors, and their relationships. Built in Go and SQLite.
+RESTful API for managing movies, genres, actors, and their relationships. Built in **Go**, **SQLite** and **Swagger UI** for interactive OpenAPI documentation.
 
 Authors: [Natalia Kim](https://gitea.kood.tech/natkim) and [Fatih Karaca](https://gitea.kood.tech/fatihkaraca)
 
@@ -30,11 +30,12 @@ You can configure the HTTP port and database path using environment variables:
 
 ## API Endpoints
 
-### Health
+### Health & Docs
 
-| Endpoint      | Description                      | Request Body | Response Codes |
-| ------------- | -------------------------------- | ------------ | -------------- |
-| `GET /health` | Server and database health check | —            | `200`          |
+| Endpoint        | Description                          | Request Body | Status Codes |
+| --------------- | ------------------------------------ | ------------ | ------------ |
+| `GET /health`   | Server and database health check     | —            | `200`        |
+| `GET /swagger/` | Interactive Swagger UI documentation | —            | `200`        |
 
 ### Genres
 
