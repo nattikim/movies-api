@@ -290,10 +290,7 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	filter := model.MovieFilter{
-		Page:     0,
-		PageSize: 10,
-	}
+	var filter model.MovieFilter
 
 	genreID, err := getPositiveIntQuery(query, "genre")
 	if err != nil {
@@ -327,7 +324,7 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if page != nil {
-		filter.Page = *page
+		filter.Page = page
 	}
 
 	pageSize, err := getPositiveIntQuery(query, "size")
@@ -336,7 +333,7 @@ func (h *MovieHandler) GetList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if pageSize != nil {
-		filter.PageSize = *pageSize
+		filter.PageSize = pageSize
 	}
 
 	movies, err := h.movieService.GetList(r.Context(), filter)
