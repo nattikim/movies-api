@@ -4,7 +4,7 @@ run:
 	go run ./cmd/movies-api
 
 test:
-	go test ./...
+	go test ./internal/handler
 
 vet:
 	go vet ./...

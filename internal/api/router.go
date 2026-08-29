@@ -11,7 +11,7 @@ import (
 )
 
 // Router configures and returns the application's HTTP multiplexer with all API routes and middleware.
-func router(h *handler.Handler) http.Handler {
+func Router(h *handler.Handler) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", handler.Health)

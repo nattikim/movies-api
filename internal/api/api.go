@@ -19,7 +19,7 @@ func Run(port string, db *sql.DB) error {
 
 	server := &http.Server{
 		Addr:              ":" + port,
-		Handler:           router(h),
+		Handler:           Router(h),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
