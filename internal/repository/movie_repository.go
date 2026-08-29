@@ -299,11 +299,22 @@ func (r *MovieRepository) GetList(ctx context.Context, filter model.MovieFilter)
 
 	query += ` ORDER BY m.id`
 
-	if filter.Page >= 0 && filter.PageSize > 0 {
-		offset := filter.Page * filter.PageSize
+	if filter.PageSize == nil && filter.Page != nil {
+		return nil, fmt.Errorf("%w: page parameter requires size parameter", model.ErrInvalidInput)
+	}
+
+	if filter.PageSize != nil {
+		page := 0
+
+		if filter.Page != nil {
+			page = *filter.Page
+		}
+		// 	offset here means How many rows should SQL skip before it starts returning results .
+		// 	if page is zero , there is no skip and bringing from first row data
+		offset := page * *filter.PageSize
 
 		query += ` LIMIT ? OFFSET ?`
-		args = append(args, filter.PageSize, offset)
+		args = append(args, *filter.PageSize, offset)
 	}
 
 	rows, err := r.db.QueryContext(ctx, query, args...)

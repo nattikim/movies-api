@@ -20,8 +20,8 @@ type MovieFilter struct {
 	GenreID  *int
 	ActorID  *int
 	Year     *int
-	Page     int
-	PageSize int
+	Page     *int
+	PageSize *int
 }
 
 // Partial update - fields are optional
