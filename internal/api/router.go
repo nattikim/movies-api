@@ -4,9 +4,13 @@ import (
 	"net/http"
 
 	"movies-api/internal/handler"
+
+	httpSwagger "github.com/swaggo/http-swagger/v2"
+
+	_ "movies-api/docs"
 )
 
-// Router initializes and returns the application's HTTP handler with all endpoints registered.
+// Router configures and returns the application's HTTP multiplexer with all API routes and middleware.
 func Router(h *handler.Handler) http.Handler {
 	mux := http.NewServeMux()
 
@@ -34,6 +38,9 @@ func Router(h *handler.Handler) http.Handler {
 	mux.HandleFunc("GET /api/actors/{id}", h.Actor.GetByID)
 	mux.HandleFunc("PATCH /api/actors/{id}", h.Actor.Update)
 	mux.HandleFunc("DELETE /api/actors/{id}", h.Actor.Delete)
+
+	//Swagger
+	mux.Handle("/swagger/", httpSwagger.WrapHandler)
 
 	return mux
 }

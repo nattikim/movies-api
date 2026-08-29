@@ -19,6 +19,18 @@ func NewGenreHandler(genreService *service.GenreService) *GenreHandler {
 	return &GenreHandler{genreService: genreService}
 }
 
+// Create creates a new genre.
+//
+// @Summary Create genre
+// @Description Creates a new genre
+// @Tags genres
+// @Accept json
+// @Produce json
+// @Param genre body model.CreateGenre true "Genre"
+// @Success 201 {object} model.Genre
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/genres [post]
 func (h *GenreHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req model.CreateGenre
 	decoder := json.NewDecoder(r.Body)
@@ -39,6 +51,17 @@ func (h *GenreHandler) Create(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusCreated, genre)
 }
 
+// GetByID returns a genre by ID.
+// @Summary Get genre by ID
+// @Description Returns the genre with the specified ID
+// @Tags genres
+// @Produce json
+// @Param id path int true "Genre ID"
+// @Success 200 {object} model.Genre
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/genres/{id} [get]
 func (h *GenreHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	value := strings.TrimSpace(r.PathValue("id"))
 	if value == "" {
@@ -61,6 +84,14 @@ func (h *GenreHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, genre)
 }
 
+// GetAll returns all genres.
+// @Summary Get all genres
+// @Description Returns a list of all genres
+// @Tags genres
+// @Produce json
+// @Success 200 {array} model.Genre
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/genres [get]
 func (h *GenreHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	genres, err := h.genreService.GetAll(r.Context())
 	if err != nil {
@@ -71,6 +102,20 @@ func (h *GenreHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, genres)
 }
 
+// Update partially updates a genre.
+// @Summary Update genre
+// @Description Partially updates the genre with the specified ID
+// @Tags genres
+// @Accept json
+// @Produce json
+// @Param id path int true "Genre ID"
+// @Param genre body model.UpdateGenre true "Fields to update"
+// @Success 200 {object} model.Genre
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/genres/{id} [patch]
 func (h *GenreHandler) Update(w http.ResponseWriter, r *http.Request) {
 	value := strings.TrimSpace(r.PathValue("id"))
 	if value == "" {
@@ -101,6 +146,17 @@ func (h *GenreHandler) Update(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, http.StatusOK, genre)
 }
 
+// Delete deletes a genre.
+// @Summary Delete genre
+// @Description Deletes the genre with the specified ID. A genre that is currently related to a movie cannot be deleted.
+// @Tags genres
+// @Param id path int true "Genre ID"
+// @Success 204 "No Content"
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse
+// @Failure 500 {object} model.ErrorResponse
+// @Router /api/genres/{id} [delete]
 func (h *GenreHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	value := strings.TrimSpace(r.PathValue("id"))
 	if value == "" {

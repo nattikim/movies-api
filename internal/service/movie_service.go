@@ -9,19 +9,24 @@ import (
 	"movies-api/internal/repository"
 )
 
+// MovieService orchestrates business logic, validation, and relational integrity for movies.
 type MovieService struct {
 	movieRepo    *repository.MovieRepository
 	genreService *GenreService
 	actorService *ActorService
 }
 
+// NewMovieService creates a new MovieService with repository and dependent service dependencies.
 func NewMovieService(movieRepo *repository.MovieRepository, genreService *GenreService, actorService *ActorService) *MovieService {
 	return &MovieService{
 		movieRepo:    movieRepo,
 		genreService: genreService,
-		actorService: actorService}
+		actorService: actorService,
+	}
 }
 
+// Create validates required fields, verifies that specified actor and genre IDs exist,
+// and creates a new movie with its relational associations.
 func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*model.MovieResponse, error) {
 	if req.Title == nil && req.Duration == nil && req.ReleaseYear == nil {
 		return nil, fmt.Errorf("%w: title,releaseYear and duration are required", model.ErrInvalidInput)
@@ -92,12 +97,13 @@ func (s *MovieService) Create(ctx context.Context, req model.CreateMovie) (*mode
 	return s.GetByID(ctx, id)
 }
 
+// Delete removes a movie and its join table associations from the database.
 func (s *MovieService) Delete(ctx context.Context, id int) error {
-
 	return s.movieRepo.Delete(ctx, id)
 }
-func (s *MovieService) GetByID(ctx context.Context, id int) (*model.MovieResponse, error) {
 
+// GetByID retrieves a movie by ID and populates its associated actor and genre ID arrays.
+func (s *MovieService) GetByID(ctx context.Context, id int) (*model.MovieResponse, error) {
 	movie, err := s.movieRepo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -121,6 +127,7 @@ func (s *MovieService) GetByID(ctx context.Context, id int) (*model.MovieRespons
 	}, nil
 }
 
+// Update partially updates movie attributes and replaces actor/genre relations if provided.
 func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovieRequest) (*model.MovieResponse, error) {
 	movie, err := s.movieRepo.GetByID(ctx, id)
 	if err != nil {
@@ -195,6 +202,8 @@ func (s *MovieService) Update(ctx context.Context, id int, req model.UpdateMovie
 	// this is saving us from lots of boilerplate code
 	return s.GetByID(ctx, id)
 }
+
+// AddGenres links one or more existing genres to the movie.
 func (s *MovieService) AddGenres(ctx context.Context, movieID int, genreIDs []int) error {
 	// Make sure the movie exists.
 	_, err := s.movieRepo.GetByID(ctx, movieID)
@@ -218,6 +227,7 @@ func (s *MovieService) AddGenres(ctx context.Context, movieID int, genreIDs []in
 	return s.movieRepo.AddGenresToMovie(ctx, movieID, genreIDs)
 }
 
+// AddActors links one or more existing actors to the movie.
 func (s *MovieService) AddActors(ctx context.Context, movieID int, actorIDs []int) error {
 	if len(actorIDs) == 0 {
 		return fmt.Errorf("%w: at least one actor id is required", model.ErrInvalidInput)
@@ -242,6 +252,7 @@ func (s *MovieService) AddActors(ctx context.Context, movieID int, actorIDs []in
 	return s.movieRepo.AddActorsToMovie(ctx, movieID, actorIDs)
 }
 
+// GetActors retrieves all actor records starring in the given movie.
 func (s *MovieService) GetActors(ctx context.Context, movieID int) ([]model.Actor, error) {
 	if _, err := s.movieRepo.GetByID(ctx, movieID); err != nil {
 		return nil, err
@@ -250,6 +261,7 @@ func (s *MovieService) GetActors(ctx context.Context, movieID int) ([]model.Acto
 	return s.movieRepo.GetActorsByMovieID(ctx, movieID)
 }
 
+// GetList retrieves movies matching optional genre, actor, year filters and pagination.
 func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([]model.MovieResponse, error) {
 	if filter.GenreID != nil {
 		if _, err := s.genreService.GetByID(ctx, *filter.GenreID); err != nil {
@@ -292,11 +304,24 @@ func (s *MovieService) GetList(ctx context.Context, filter model.MovieFilter) ([
 	return response, nil
 }
 
-func (s *MovieService) SearchByTitle(ctx context.Context, title string) ([]model.Movie, error) {
+// SearchByTitle performs a case-insensitive partial substring search for movies by title.
+func (s *MovieService) SearchByTitle(ctx context.Context, title string) ([]model.MovieResponse, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
 		return nil, fmt.Errorf("%w: title query parameter cannot be empty", model.ErrInvalidInput)
 	}
+	movies, err := s.movieRepo.SearchByTitle(ctx, title)
+	if err != nil {
+		return nil, err
+	}
+	response := make([]model.MovieResponse, 0)
+	for _, movie := range movies {
+		movieResponse, err := s.GetByID(ctx, movie.ID)
+		if err != nil {
+			return nil, err
+		}
+		response = append(response, *movieResponse)
+	}
 
-	return s.movieRepo.SearchByTitle(ctx, title)
+	return response, nil
 }

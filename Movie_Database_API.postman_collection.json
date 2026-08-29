@@ -378,7 +378,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["api", "movies"]
             },
-            "description": "### Endpoint: `GET /api/movies`\n\nRetrieves all movies in the database.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n[\n  {\n    \"id\": 1,\n    \"title\": \"Inception\",\n    \"releaseYear\": 2010,\n    \"duration\": 148\n  }\n]\n```"
+            "description": "### Endpoint: `GET /api/movies`\n\nRetrieves all movies in the database, including their associated actor and genre ID arrays.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n[\n  {\n    \"id\": 1,\n    \"title\": \"The Godfather\",\n    \"releaseYear\": 1972,\n    \"duration\": 175,\n    \"actors\": [1, 2],\n    \"genres\": [3, 6]\n  }\n]\n```"
           },
           "response": []
         },
@@ -392,7 +392,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["api", "movies", "1"]
             },
-            "description": "### Endpoint: `GET /api/movies/{id}`\n\nRetrieves details for a specific movie by ID.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n{\n  \"id\": 1,\n  \"title\": \"Inception\",\n  \"releaseYear\": 2010,\n  \"duration\": 148\n}\n```"
+            "description": "### Endpoint: `GET /api/movies/{id}`\n\nRetrieves details for a specific movie by ID, including its associated actors and genres.\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n{\n  \"id\": 1,\n  \"title\": \"The Godfather\",\n  \"releaseYear\": 1972,\n  \"duration\": 175,\n  \"actors\": [1, 2],\n  \"genres\": [3, 6]\n}\n```"
           },
           "response": []
         },
@@ -408,14 +408,37 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Inception (Extended)\",\n  \"duration\": 152\n}"
+              "raw": "{\n  \"title\": \"The Godfather (Remastered)\",\n  \"duration\": 177\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/movies/1",
               "host": ["{{baseUrl}}"],
               "path": ["api", "movies", "1"]
             },
-            "description": "### Endpoint: `PATCH /api/movies/{id}`\n\nPartially updates a movie's attributes (`title`, `releaseYear`, `duration`, `actors`, `genres`).\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n{\n  \"id\": 1,\n  \"title\": \"Inception (Extended)\",\n  \"releaseYear\": 2010,\n  \"duration\": 152\n}\n```"
+            "description": "### Endpoint: `PATCH /api/movies/{id}`\n\nPartially updates a movie's attributes (`title`, `releaseYear`, `duration`, `actors`, `genres`).\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n{\n  \"id\": 1,\n  \"title\": \"The Godfather (Remastered)\",\n  \"releaseYear\": 1972,\n  \"duration\": 177,\n  \"actors\": [1, 2],\n  \"genres\": [3, 6]\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "Update (Actors & Genres)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actors\": [1, 3],\n  \"genres\": [1, 3]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "movies", "1"]
+            },
+            "description": "### Endpoint: `PATCH /api/movies/{id}` (Update Relations)\n\nReplaces the movie's actors and genres list (adding and removing cast members).\n\n**Expected Status**: `200 OK`\n\n**Expected Response Body**:\n```json\n{\n  \"id\": 1,\n  \"title\": \"The Godfather\",\n  \"releaseYear\": 1972,\n  \"duration\": 175,\n  \"actors\": [1, 3],\n  \"genres\": [1, 3]\n}\n```"
           },
           "response": []
         },

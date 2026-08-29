@@ -9,14 +9,17 @@ import (
 	"movies-api/internal/repository"
 )
 
+// GenreService manages business logic and validation for genre entities.
 type GenreService struct {
 	genreRepo *repository.GenreRepository
 }
 
+// NewGenreService creates a new GenreService with repository dependency.
 func NewGenreService(genreRepo *repository.GenreRepository) *GenreService {
 	return &GenreService{genreRepo: genreRepo}
 }
 
+// Create validates that the genre name is non-empty and persists the new genre.
 func (s *GenreService) Create(ctx context.Context, req model.CreateGenre) (*model.Genre, error) {
 	name := strings.TrimSpace(req.Name)
 	if name == "" {
@@ -34,6 +37,7 @@ func (s *GenreService) Create(ctx context.Context, req model.CreateGenre) (*mode
 	}, nil
 }
 
+// GetByID validates the genre ID and retrieves the genre from the repository.
 func (s *GenreService) GetByID(ctx context.Context, id int) (*model.Genre, error) {
 	if id <= 0 {
 		return nil, fmt.Errorf("%w '%d': genre id must be a positive integer", model.ErrInvalidInput, id)
@@ -47,6 +51,7 @@ func (s *GenreService) GetByID(ctx context.Context, id int) (*model.Genre, error
 	return genre, nil
 }
 
+// GetAll retrieves all genres from the repository.
 func (s *GenreService) GetAll(ctx context.Context) ([]model.Genre, error) {
 	genres, err := s.genreRepo.GetAll(ctx)
 	if err != nil {
@@ -56,6 +61,7 @@ func (s *GenreService) GetAll(ctx context.Context) ([]model.Genre, error) {
 	return genres, nil
 }
 
+// Update validates the genre ID and name, and updates the existing genre record.
 func (s *GenreService) Update(ctx context.Context, id int, req model.UpdateGenre) (*model.Genre, error) {
 	if id <= 0 {
 		return nil, fmt.Errorf("%w '%d': genre id must be a positive integer", model.ErrInvalidInput, id)
@@ -79,6 +85,8 @@ func (s *GenreService) Update(ctx context.Context, id int, req model.UpdateGenre
 	}, nil
 }
 
+// Delete checks whether the genre is in use before deleting. If in use and force is false,
+// it returns ErrConflict. If force is true, it cascade deletes join table associations.
 func (s *GenreService) Delete(ctx context.Context, id int, force bool) error {
 	if id <= 0 {
 		return fmt.Errorf("%w '%d': genre id must be a positive integer", model.ErrInvalidInput, id)
