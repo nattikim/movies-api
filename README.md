@@ -2,7 +2,7 @@
 
 RESTful API for managing movies, genres, actors, and their relationships. Built in **Go**, **SQLite** and **Swagger UI** for interactive OpenAPI documentation.
 
-Authors: [Natalia Kim](https://gitea.kood.tech/natkim) and [Fatih Karaca](https://gitea.kood.tech/fatihkaraca)
+Authors: [Natalia Kim](https://github.com/nattikim) and [Fatih Karaca](https://github.com/Fathkrc)
 
 ## Installation & Start
 
